@@ -1,0 +1,18 @@
+packages:
+  "framer-motion": "For polished page transitions and micro-interactions"
+  "recharts": "For the pipeline funnel and metrics visualization"
+  "date-fns": "For elegant date formatting in the timeline and dashboard"
+  "clsx": "For conditional class names in UI components"
+  "tailwind-merge": "For merging tailwind classes safely"
+  "lucide-react": "For gorgeous iconography"
+  "@hookform/resolvers": "For Zod form validation"
+  "react-hook-form": "For robust form state management"
+
+images:
+  - path: "artifacts/crm/public/images/login-bg.png"
+    description: "Abstract sleek medical network nodes in deep navy blue and teal, glowing professional high-tech background"
+    aspect_ratio: "16:9"
+
+notes:
+  - "Assuming customFetch in generated API uses standard window.fetch which we will intercept to add the JWT."
+  - "Assuming standard shadcn UI components exist in src/components/ui/."

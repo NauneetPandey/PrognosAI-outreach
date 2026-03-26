@@ -1,22 +1,43 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: PrognosAI Outreach CRM API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: users
+    description: User management
+  - name: organisations
+    description: Organisation management
+  - name: contacts
+    description: Contact management
+  - name: communications
+    description: Communication logs
+  - name: templates
+    description: Email templates
+  - name: composer
+    description: Outreach composer
+  - name: discovery
+    description: Lead discovery
+  - name: notifications
+    description: In-app notifications
+  - name: config
+    description: System configuration
+  - name: export
+    description: Data export
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,7 +45,846 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users (Master only)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a new user (Master only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    put:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user role (Master only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete a user (Master only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /users/activity:
+    get:
+      operationId: getUsersActivity
+      tags: [users]
+      summary: Get all users recent activity (Master only)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/actions:
+    get:
+      operationId: getDashboardActions
+      tags: [users]
+      summary: Get today's actions for current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Today's actions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardActions"
+
+  /dashboard/pipeline:
+    get:
+      operationId: getDashboardPipeline
+      tags: [users]
+      summary: Get pipeline overview
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Pipeline data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PipelineOverview"
+
+  /dashboard/activity:
+    get:
+      operationId: getDashboardActivity
+      tags: [users]
+      summary: Get recent system activity
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /organisations:
+    get:
+      operationId: listOrganisations
+      tags: [organisations]
+      summary: List all organisations
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of organisations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Organisation"
+    post:
+      operationId: createOrganisation
+      tags: [organisations]
+      summary: Create a new organisation
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrganisationRequest"
+      responses:
+        "201":
+          description: Organisation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organisation"
+        "409":
+          description: Duplicate domain detected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DuplicateOrgResponse"
+
+  /organisations/{id}:
+    get:
+      operationId: getOrganisation
+      tags: [organisations]
+      summary: Get an organisation
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Organisation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organisation"
+    put:
+      operationId: updateOrganisation
+      tags: [organisations]
+      summary: Update an organisation
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrganisationRequest"
+      responses:
+        "200":
+          description: Updated organisation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organisation"
+    delete:
+      operationId: deleteOrganisation
+      tags: [organisations]
+      summary: Delete an organisation
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /contacts:
+    get:
+      operationId: listContacts
+      tags: [contacts]
+      summary: List all contacts
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: orgId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: assignedUserId
+          in: query
+          schema:
+            type: integer
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: track
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of contacts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ContactWithOrg"
+    post:
+      operationId: createContact
+      tags: [contacts]
+      summary: Create a new contact
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateContactRequest"
+      responses:
+        "201":
+          description: Contact created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+
+  /contacts/{id}:
+    get:
+      operationId: getContact
+      tags: [contacts]
+      summary: Get a contact with full thread
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Contact with thread
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactDetail"
+    put:
+      operationId: updateContact
+      tags: [contacts]
+      summary: Update a contact
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateContactRequest"
+      responses:
+        "200":
+          description: Updated contact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+    delete:
+      operationId: deleteContact
+      tags: [contacts]
+      summary: Delete a contact
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /contacts/{id}/status:
+    put:
+      operationId: updateContactStatus
+      tags: [contacts]
+      summary: Update contact status
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStatusRequest"
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+
+  /communications:
+    post:
+      operationId: createCommunication
+      tags: [communications]
+      summary: Log a communication (call, meeting, message, reply)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCommunicationRequest"
+      responses:
+        "201":
+          description: Communication logged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Communication"
+
+  /communications/{id}:
+    delete:
+      operationId: deleteCommunication
+      tags: [communications]
+      summary: Delete a communication log entry
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /templates:
+    get:
+      operationId: listTemplates
+      tags: [templates]
+      summary: List all templates
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: track
+          in: query
+          schema:
+            type: string
+        - name: mode
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Template"
+    post:
+      operationId: createTemplate
+      tags: [templates]
+      summary: Create a template (Master only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTemplateRequest"
+      responses:
+        "201":
+          description: Template created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+
+  /templates/{id}:
+    put:
+      operationId: updateTemplate
+      tags: [templates]
+      summary: Update a template (Master only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTemplateRequest"
+      responses:
+        "200":
+          description: Template updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+    delete:
+      operationId: deleteTemplate
+      tags: [templates]
+      summary: Delete a template (Master only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /composer/draft:
+    post:
+      operationId: draftEmail
+      tags: [composer]
+      summary: Generate AI draft for email
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DraftRequest"
+      responses:
+        "200":
+          description: Draft generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DraftResponse"
+
+  /composer/send:
+    post:
+      operationId: sendEmail
+      tags: [composer]
+      summary: Send an email via SMTP
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendEmailRequest"
+      responses:
+        "200":
+          description: Email sent and logged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Communication"
+
+  /composer/letter:
+    post:
+      operationId: generateLetter
+      tags: [composer]
+      summary: Generate formal letter DOCX
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LetterRequest"
+      responses:
+        "200":
+          description: Letter DOCX file
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+
+  /composer/letter/confirm:
+    post:
+      operationId: confirmLetterSent
+      tags: [composer]
+      summary: Confirm a formal letter was manually sent
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmLetterRequest"
+      responses:
+        "200":
+          description: Logged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Communication"
+
+  /discovery/search:
+    post:
+      operationId: discoverySearch
+      tags: [discovery]
+      summary: Search for organisations to add as leads
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiscoveryRequest"
+      responses:
+        "200":
+          description: Candidate organisations found
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DiscoveryCandidate"
+
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: Get notifications for current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationsResponse"
+
+  /notifications/{id}/read:
+    put:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark a notification as read
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /notifications/read-all:
+    put:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: All marked read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /config/followup:
+    get:
+      operationId: getFollowupConfig
+      tags: [config]
+      summary: Get follow-up interval configuration
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Follow-up config
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FollowupConfig"
+    put:
+      operationId: updateFollowupConfig
+      tags: [config]
+      summary: Update follow-up intervals (Master only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateFollowupConfigRequest"
+      responses:
+        "200":
+          description: Config updated
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FollowupConfig"
+
+  /config/api-status:
+    get:
+      operationId: getApiStatus
+      tags: [config]
+      summary: Get API key configuration status
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: API key statuses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyStatus"
+
+  /export/leads:
+    get:
+      operationId: exportLeads
+      tags: [export]
+      summary: Export all leads as CSV (Master only)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: CSV file
+          content:
+            text/csv:
+              schema:
+                type: string
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +894,796 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+        - token
+        - user
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [master, editor, viewer]
+        createdAt:
+          type: string
+          format: date-time
+        lastLogin:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - id
+        - name
+        - email
+        - role
+        - createdAt
+
+    CreateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        role:
+          type: string
+          enum: [master, editor, viewer]
+      required:
+        - name
+        - email
+        - password
+        - role
+
+    UpdateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+          enum: [master, editor, viewer]
+        password:
+          type: string
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        description:
+          type: string
+        contactId:
+          type: integer
+          nullable: true
+        contactName:
+          type: string
+          nullable: true
+        orgName:
+          type: string
+          nullable: true
+        userId:
+          type: integer
+        userName:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - type
+        - description
+        - userId
+        - userName
+        - timestamp
+
+    DashboardActions:
+      type: object
+      properties:
+        followupsDue:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActionItem"
+        unrespondedReplies:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActionItem"
+      required:
+        - followupsDue
+        - unrespondedReplies
+
+    ActionItem:
+      type: object
+      properties:
+        contactId:
+          type: integer
+        contactName:
+          type: string
+        orgName:
+          type: string
+        status:
+          type: string
+        nextFollowupDate:
+          type: string
+          nullable: true
+        lastCommunicationAt:
+          type: string
+          nullable: true
+        track:
+          type: string
+      required:
+        - contactId
+        - contactName
+        - orgName
+        - status
+
+    PipelineOverview:
+      type: object
+      properties:
+        research:
+          $ref: "#/components/schemas/TrackPipeline"
+        government:
+          $ref: "#/components/schemas/TrackPipeline"
+        clinical:
+          $ref: "#/components/schemas/TrackPipeline"
+      required:
+        - research
+        - government
+        - clinical
+
+    TrackPipeline:
+      type: object
+      properties:
+        identified:
+          type: integer
+        contacted:
+          type: integer
+        responded:
+          type: integer
+        inDiscussion:
+          type: integer
+        closedWon:
+          type: integer
+        closedLost:
+          type: integer
+      required:
+        - identified
+        - contacted
+        - responded
+        - inDiscussion
+        - closedWon
+        - closedLost
+
+    Organisation:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+          enum: [research, government, hospital, lab]
+        website:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdBy:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        contactCount:
+          type: integer
+      required:
+        - id
+        - name
+        - category
+        - createdAt
+        - contactCount
+
+    CreateOrganisationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+          enum: [research, government, hospital, lab]
+        website:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required:
+        - name
+        - category
+
+    DuplicateOrgResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        existingOrg:
+          $ref: "#/components/schemas/Organisation"
+      required:
+        - error
+        - existingOrg
+
+    Contact:
+      type: object
+      properties:
+        id:
+          type: integer
+        orgId:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        linkedinUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [identified, contacted, responded, in_discussion, closed_won, closed_lost]
+        assignedUserId:
+          type: integer
+          nullable: true
+        nextFollowupDate:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - orgId
+        - name
+        - status
+        - createdAt
+
+    ContactWithOrg:
+      allOf:
+        - $ref: "#/components/schemas/Contact"
+        - type: object
+          properties:
+            orgName:
+              type: string
+            orgCategory:
+              type: string
+            assignedUserName:
+              type: string
+              nullable: true
+          required:
+            - orgName
+            - orgCategory
+
+    ContactDetail:
+      allOf:
+        - $ref: "#/components/schemas/ContactWithOrg"
+        - type: object
+          properties:
+            communications:
+              type: array
+              items:
+                $ref: "#/components/schemas/Communication"
+            statusLog:
+              type: array
+              items:
+                $ref: "#/components/schemas/StatusLogEntry"
+          required:
+            - communications
+            - statusLog
+
+    CreateContactRequest:
+      type: object
+      properties:
+        orgId:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        linkedinUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [identified, contacted, responded, in_discussion, closed_won, closed_lost]
+        assignedUserId:
+          type: integer
+          nullable: true
+        nextFollowupDate:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required:
+        - orgId
+        - name
+
+    UpdateContactRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        linkedinUrl:
+          type: string
+          nullable: true
+        assignedUserId:
+          type: integer
+          nullable: true
+        nextFollowupDate:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+
+    UpdateStatusRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [identified, contacted, responded, in_discussion, closed_won, closed_lost]
+      required:
+        - status
+
+    StatusLogEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        oldStatus:
+          type: string
+          nullable: true
+        newStatus:
+          type: string
+        changedBy:
+          type: integer
+        changedByName:
+          type: string
+        changedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - newStatus
+        - changedBy
+        - changedByName
+        - changedAt
+
+    Communication:
+      type: object
+      properties:
+        id:
+          type: integer
+        contactId:
+          type: integer
+        type:
+          type: string
+          enum: [email_sent, email_received, call, meeting, message, letter_sent]
+        subject:
+          type: string
+          nullable: true
+        body:
+          type: string
+          nullable: true
+        timestamp:
+          type: string
+          format: date-time
+        loggedBy:
+          type: integer
+        loggedByName:
+          type: string
+        duration:
+          type: integer
+          nullable: true
+        outcome:
+          type: string
+          nullable: true
+      required:
+        - id
+        - contactId
+        - type
+        - timestamp
+        - loggedBy
+        - loggedByName
+
+    CreateCommunicationRequest:
+      type: object
+      properties:
+        contactId:
+          type: integer
+        type:
+          type: string
+          enum: [email_received, call, meeting, message]
+        subject:
+          type: string
+          nullable: true
+        body:
+          type: string
+          nullable: true
+        timestamp:
+          type: string
+          format: date-time
+          nullable: true
+        duration:
+          type: integer
+          nullable: true
+        outcome:
+          type: string
+          nullable: true
+      required:
+        - contactId
+        - type
+
+    Template:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        track:
+          type: string
+          enum: [research, government, clinical_lab, all]
+        mode:
+          type: string
+          enum: [informal, formal]
+        subjectTemplate:
+          type: string
+          nullable: true
+        bodyTemplate:
+          type: string
+        variablesList:
+          type: array
+          items:
+            type: string
+        createdBy:
+          type: integer
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - track
+        - mode
+        - bodyTemplate
+        - variablesList
+        - updatedAt
+
+    CreateTemplateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        track:
+          type: string
+          enum: [research, government, clinical_lab, all]
+        mode:
+          type: string
+          enum: [informal, formal]
+        subjectTemplate:
+          type: string
+          nullable: true
+        bodyTemplate:
+          type: string
+        variablesList:
+          type: array
+          items:
+            type: string
+      required:
+        - name
+        - track
+        - mode
+        - bodyTemplate
+        - variablesList
+
+    DraftRequest:
+      type: object
+      properties:
+        contactId:
+          type: integer
+        templateId:
+          type: integer
+        mode:
+          type: string
+          enum: [informal, formal]
+        datasetName:
+          type: string
+          nullable: true
+        specificAsk:
+          type: string
+          nullable: true
+        yourName:
+          type: string
+          nullable: true
+      required:
+        - contactId
+        - templateId
+        - mode
+
+    DraftResponse:
+      type: object
+      properties:
+        subject:
+          type: string
+          nullable: true
+        body:
+          type: string
+      required:
+        - body
+
+    SendEmailRequest:
+      type: object
+      properties:
+        contactId:
+          type: integer
+        subject:
+          type: string
+        body:
+          type: string
+        templateId:
+          type: integer
+          nullable: true
+      required:
+        - contactId
+        - subject
+        - body
+
+    LetterRequest:
+      type: object
+      properties:
+        contactId:
+          type: integer
+        templateId:
+          type: integer
+        datasetName:
+          type: string
+          nullable: true
+        specificAsk:
+          type: string
+          nullable: true
+        yourName:
+          type: string
+          nullable: true
+        subject:
+          type: string
+          nullable: true
+      required:
+        - contactId
+        - templateId
+
+    ConfirmLetterRequest:
+      type: object
+      properties:
+        contactId:
+          type: integer
+        subject:
+          type: string
+          nullable: true
+        body:
+          type: string
+          nullable: true
+        sentAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - contactId
+
+    DiscoveryRequest:
+      type: object
+      properties:
+        query:
+          type: string
+      required:
+        - query
+
+    DiscoveryCandidate:
+      type: object
+      properties:
+        name:
+          type: string
+        website:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        suggestedCategory:
+          type: string
+          enum: [research, government, hospital, lab]
+        suggestedContactName:
+          type: string
+          nullable: true
+        suggestedContactRole:
+          type: string
+          nullable: true
+        suggestedEmail:
+          type: string
+          nullable: true
+        emailConfidence:
+          type: string
+          nullable: true
+        isDuplicate:
+          type: boolean
+        existingOrgId:
+          type: integer
+          nullable: true
+      required:
+        - name
+        - suggestedCategory
+        - isDuplicate
+
+    NotificationsResponse:
+      type: object
+      properties:
+        unreadCount:
+          type: integer
+        notifications:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+      required:
+        - unreadCount
+        - notifications
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        message:
+          type: string
+        contactId:
+          type: integer
+          nullable: true
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - message
+        - isRead
+        - createdAt
+
+    FollowupConfig:
+      type: object
+      properties:
+        id:
+          type: integer
+        track:
+          type: string
+          enum: [research, government, clinical_lab]
+        defaultIntervalDays:
+          type: integer
+        updatedBy:
+          type: integer
+          nullable: true
+      required:
+        - id
+        - track
+        - defaultIntervalDays
+
+    UpdateFollowupConfigRequest:
+      type: object
+      properties:
+        configs:
+          type: array
+          items:
+            type: object
+            properties:
+              track:
+                type: string
+                enum: [research, government, clinical_lab]
+              defaultIntervalDays:
+                type: integer
+            required:
+              - track
+              - defaultIntervalDays
+      required:
+        - configs
+
+    ApiKeyStatus:
+      type: object
+      properties:
+        anthropic:
+          type: boolean
+        gemini:
+          type: boolean
+        hunterIo:
+          type: boolean
+        smtpConfigured:
+          type: boolean
+      required:
+        - anthropic
+        - gemini
+        - hunterIo
+        - smtpConfigured
