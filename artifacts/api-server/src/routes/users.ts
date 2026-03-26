@@ -32,6 +32,11 @@ router.post("/users", requireMaster, async (req: AuthenticatedRequest, res) => {
       res.status(400).json({ error: "BadRequest", message: "All fields required" });
       return;
     }
+    const [{ count }] = await db.select({ count: sql<number>`count(*)::int` }).from(usersTable);
+    if (count >= 5) {
+      res.status(422).json({ error: "LimitExceeded", message: "Maximum of 5 users allowed" });
+      return;
+    }
     const passwordHash = hashPassword(password);
     const [user] = await db.insert(usersTable).values({
       name,
