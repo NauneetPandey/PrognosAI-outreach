@@ -16,6 +16,11 @@ import type {
   UseQueryResult,
 } from "@tanstack/react-query";
 
+type PartialQueryOptions<TData, TError, TResult = TData> = Omit<
+  UseQueryOptions<TData, TError, TResult>,
+  "queryKey"
+> & { queryKey?: QueryKey };
+
 import type {
   ActivityItem,
   ApiKeyStatus,
@@ -90,7 +95,7 @@ export const getHealthCheckQueryOptions = <
   TData = Awaited<ReturnType<typeof healthCheck>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof healthCheck>>,
     TError,
     TData
@@ -125,7 +130,7 @@ export function useHealthCheck<
   TData = Awaited<ReturnType<typeof healthCheck>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof healthCheck>>,
     TError,
     TData
@@ -330,7 +335,7 @@ export const getGetMeQueryOptions = <
   TData = Awaited<ReturnType<typeof getMe>>,
   TError = ErrorType<ErrorResponse>,
 >(options?: {
-  query?: UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>;
+  query?: PartialQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>;
   request?: SecondParameter<typeof customFetch>;
 }) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
@@ -359,7 +364,7 @@ export function useGetMe<
   TData = Awaited<ReturnType<typeof getMe>>,
   TError = ErrorType<ErrorResponse>,
 >(options?: {
-  query?: UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>;
+  query?: PartialQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>;
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetMeQueryOptions(options);
@@ -393,7 +398,7 @@ export const getListUsersQueryOptions = <
   TData = Awaited<ReturnType<typeof listUsers>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>;
+  query?: PartialQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>;
   request?: SecondParameter<typeof customFetch>;
 }) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
@@ -424,7 +429,7 @@ export function useListUsers<
   TData = Awaited<ReturnType<typeof listUsers>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>;
+  query?: PartialQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>;
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getListUsersQueryOptions(options);
@@ -717,7 +722,7 @@ export const getGetUsersActivityQueryOptions = <
   TData = Awaited<ReturnType<typeof getUsersActivity>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof getUsersActivity>>,
     TError,
     TData
@@ -752,7 +757,7 @@ export function useGetUsersActivity<
   TData = Awaited<ReturnType<typeof getUsersActivity>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof getUsersActivity>>,
     TError,
     TData
@@ -792,7 +797,7 @@ export const getGetDashboardActionsQueryOptions = <
   TData = Awaited<ReturnType<typeof getDashboardActions>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof getDashboardActions>>,
     TError,
     TData
@@ -827,7 +832,7 @@ export function useGetDashboardActions<
   TData = Awaited<ReturnType<typeof getDashboardActions>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof getDashboardActions>>,
     TError,
     TData
@@ -867,7 +872,7 @@ export const getGetDashboardPipelineQueryOptions = <
   TData = Awaited<ReturnType<typeof getDashboardPipeline>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof getDashboardPipeline>>,
     TError,
     TData
@@ -902,7 +907,7 @@ export function useGetDashboardPipeline<
   TData = Awaited<ReturnType<typeof getDashboardPipeline>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof getDashboardPipeline>>,
     TError,
     TData
@@ -942,7 +947,7 @@ export const getGetDashboardActivityQueryOptions = <
   TData = Awaited<ReturnType<typeof getDashboardActivity>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof getDashboardActivity>>,
     TError,
     TData
@@ -977,7 +982,7 @@ export function useGetDashboardActivity<
   TData = Awaited<ReturnType<typeof getDashboardActivity>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof getDashboardActivity>>,
     TError,
     TData
@@ -1034,7 +1039,7 @@ export const getListOrganisationsQueryOptions = <
 >(
   params?: ListOrganisationsParams,
   options?: {
-    query?: UseQueryOptions<
+    query?: PartialQueryOptions<
       Awaited<ReturnType<typeof listOrganisations>>,
       TError,
       TData
@@ -1073,7 +1078,7 @@ export function useListOrganisations<
 >(
   params?: ListOrganisationsParams,
   options?: {
-    query?: UseQueryOptions<
+    query?: PartialQueryOptions<
       Awaited<ReturnType<typeof listOrganisations>>,
       TError,
       TData
@@ -1204,7 +1209,7 @@ export const getGetOrganisationQueryOptions = <
 >(
   id: number,
   options?: {
-    query?: UseQueryOptions<
+    query?: PartialQueryOptions<
       Awaited<ReturnType<typeof getOrganisation>>,
       TError,
       TData
@@ -1247,7 +1252,7 @@ export function useGetOrganisation<
 >(
   id: number,
   options?: {
-    query?: UseQueryOptions<
+    query?: PartialQueryOptions<
       Awaited<ReturnType<typeof getOrganisation>>,
       TError,
       TData
@@ -1475,7 +1480,7 @@ export const getListContactsQueryOptions = <
 >(
   params?: ListContactsParams,
   options?: {
-    query?: UseQueryOptions<
+    query?: PartialQueryOptions<
       Awaited<ReturnType<typeof listContacts>>,
       TError,
       TData
@@ -1513,7 +1518,7 @@ export function useListContacts<
 >(
   params?: ListContactsParams,
   options?: {
-    query?: UseQueryOptions<
+    query?: PartialQueryOptions<
       Awaited<ReturnType<typeof listContacts>>,
       TError,
       TData
@@ -1643,7 +1648,7 @@ export const getGetContactQueryOptions = <
 >(
   id: number,
   options?: {
-    query?: UseQueryOptions<
+    query?: PartialQueryOptions<
       Awaited<ReturnType<typeof getContact>>,
       TError,
       TData
@@ -1686,7 +1691,7 @@ export function useGetContact<
 >(
   id: number,
   options?: {
-    query?: UseQueryOptions<
+    query?: PartialQueryOptions<
       Awaited<ReturnType<typeof getContact>>,
       TError,
       TData
@@ -2171,7 +2176,7 @@ export const getListTemplatesQueryOptions = <
 >(
   params?: ListTemplatesParams,
   options?: {
-    query?: UseQueryOptions<
+    query?: PartialQueryOptions<
       Awaited<ReturnType<typeof listTemplates>>,
       TError,
       TData
@@ -2209,7 +2214,7 @@ export function useListTemplates<
 >(
   params?: ListTemplatesParams,
   options?: {
-    query?: UseQueryOptions<
+    query?: PartialQueryOptions<
       Awaited<ReturnType<typeof listTemplates>>,
       TError,
       TData
@@ -2937,7 +2942,7 @@ export const getListNotificationsQueryOptions = <
   TData = Awaited<ReturnType<typeof listNotifications>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof listNotifications>>,
     TError,
     TData
@@ -2972,7 +2977,7 @@ export function useListNotifications<
   TData = Awaited<ReturnType<typeof listNotifications>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof listNotifications>>,
     TError,
     TData
@@ -3177,7 +3182,7 @@ export const getGetFollowupConfigQueryOptions = <
   TData = Awaited<ReturnType<typeof getFollowupConfig>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof getFollowupConfig>>,
     TError,
     TData
@@ -3212,7 +3217,7 @@ export function useGetFollowupConfig<
   TData = Awaited<ReturnType<typeof getFollowupConfig>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof getFollowupConfig>>,
     TError,
     TData
@@ -3339,7 +3344,7 @@ export const getGetApiStatusQueryOptions = <
   TData = Awaited<ReturnType<typeof getApiStatus>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof getApiStatus>>,
     TError,
     TData
@@ -3374,7 +3379,7 @@ export function useGetApiStatus<
   TData = Awaited<ReturnType<typeof getApiStatus>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof getApiStatus>>,
     TError,
     TData
@@ -3412,7 +3417,7 @@ export const getExportLeadsQueryOptions = <
   TData = Awaited<ReturnType<typeof exportLeads>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof exportLeads>>,
     TError,
     TData
@@ -3447,7 +3452,7 @@ export function useExportLeads<
   TData = Awaited<ReturnType<typeof exportLeads>>,
   TError = ErrorType<unknown>,
 >(options?: {
-  query?: UseQueryOptions<
+  query?: PartialQueryOptions<
     Awaited<ReturnType<typeof exportLeads>>,
     TError,
     TData

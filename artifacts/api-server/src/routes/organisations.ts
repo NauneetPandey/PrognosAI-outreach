@@ -94,7 +94,7 @@ router.post("/organisations", requireEditor, async (req: AuthenticatedRequest, r
 
 router.get("/organisations/:id", async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
+    const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) {
       res.status(400).json({ error: "BadRequest", message: "Invalid organisation id" });
       return;
@@ -116,7 +116,7 @@ router.get("/organisations/:id", async (req, res) => {
 
 router.put("/organisations/:id", requireEditor, async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
+    const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) {
       res.status(400).json({ error: "BadRequest", message: "Invalid organisation id" });
       return;
@@ -142,7 +142,7 @@ router.put("/organisations/:id", requireEditor, async (req, res) => {
 
 router.delete("/organisations/:id", requireEditor, async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
+    const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) {
       res.status(400).json({ error: "BadRequest", message: "Invalid organisation id" });
       return;

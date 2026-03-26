@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { useListUsers, useGetApiStatus, useExportLeads, useListTemplates } from "@workspace/api-client-react";
+import { useListUsers, useGetApiStatus, useListTemplates } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -10,31 +11,40 @@ import { useToast } from "@/hooks/use-toast";
 export default function Admin() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const [exporting, setExporting] = useState(false);
   const { data: users, isLoading: loadingUsers } = useListUsers();
   const { data: apiStatus } = useGetApiStatus();
   const { data: templates } = useListTemplates();
-  const { mutateAsync: exportData, isPending: exporting } = useExportLeads();
 
   if (user?.role !== "master") {
     return <div className="p-8 text-center text-red-500">Unauthorized. Master role required.</div>;
   }
 
   const handleExport = async () => {
+    setExporting(true);
     try {
-      const csv = await exportData();
-      const blob = new Blob([csv], { type: 'text/csv' });
+      const token = localStorage.getItem("crm_token");
+      const res = await fetch("/api/export/leads", {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
+      if (!res.ok) throw new Error("Export failed");
+      const csv = await res.text();
+      const blob = new Blob([csv], { type: "text/csv" });
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `leads_export_${new Date().toISOString().split('T')[0]}.csv`;
+      a.download = `leads_export_${new Date().toISOString().split("T")[0]}.csv`;
       a.click();
       window.URL.revokeObjectURL(url);
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "Export failed", description: e.message });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Unknown error";
+      toast({ variant: "destructive", title: "Export failed", description: msg });
+    } finally {
+      setExporting(false);
     }
   };
 
-  const StatusIcon = ({ ok }: { ok?: boolean }) => 
+  const StatusIcon = ({ ok }: { ok?: boolean }) =>
     ok ? <CheckCircle2 className="w-5 h-5 text-teal-500" /> : <XCircle className="w-5 h-5 text-red-500" />;
 
   return (
@@ -64,8 +74,10 @@ export default function Admin() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {loadingUsers ? <tr><td colSpan={4} className="p-8 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-400"/></td></tr> :
-                    users?.map(u => (
+                  {loadingUsers ? (
+                    <tr><td colSpan={4} className="p-8 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-400"/></td></tr>
+                  ) : (
+                    users?.map((u) => (
                       <tr key={u.id} className="hover:bg-slate-50/50">
                         <td className="px-6 py-4 font-medium text-slate-800">{u.name}</td>
                         <td className="px-6 py-4 text-slate-600">{u.email}</td>
@@ -73,7 +85,7 @@ export default function Admin() {
                         <td className="px-6 py-4 text-slate-500">{new Date(u.createdAt).toLocaleDateString()}</td>
                       </tr>
                     ))
-                  }
+                  )}
                 </tbody>
               </table>
             </div>
@@ -82,7 +94,7 @@ export default function Admin() {
 
         <TabsContent value="templates" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {templates?.map(t => (
+            {templates?.map((t) => (
               <Card key={t.id} className="border-slate-200 shadow-sm hover:shadow-md transition-all rounded-2xl bg-white">
                 <CardHeader className="p-5 pb-2">
                   <div className="flex justify-between items-start mb-2">

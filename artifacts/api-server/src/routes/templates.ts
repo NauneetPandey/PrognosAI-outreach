@@ -47,7 +47,7 @@ router.post("/templates", requireEditor, async (req: AuthenticatedRequest, res) 
 
 router.put("/templates/:id", requireEditor, async (req, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(String(req.params.id), 10);
     const { name, track, mode, subjectTemplate, bodyTemplate, variablesList } = req.body;
     const [template] = await db.update(templatesTable).set({
       name, track, mode,
@@ -69,7 +69,7 @@ router.put("/templates/:id", requireEditor, async (req, res) => {
 
 router.delete("/templates/:id", requireMaster, async (req, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(String(req.params.id), 10);
     await db.delete(templatesTable).where(eq(templatesTable.id, id));
     res.json({ success: true, message: "Template deleted" });
   } catch (err) {

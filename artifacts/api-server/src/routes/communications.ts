@@ -35,7 +35,7 @@ router.post("/communications", requireEditor, async (req: AuthenticatedRequest, 
 
 router.delete("/communications/:id", requireEditor, async (req, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(String(req.params.id), 10);
     await db.delete(communicationsTable).where(eq(communicationsTable.id, id));
     res.json({ success: true, message: "Deleted" });
   } catch (err) {

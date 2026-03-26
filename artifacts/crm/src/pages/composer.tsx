@@ -11,8 +11,8 @@ import { motion } from "framer-motion";
 
 export default function Composer() {
   const [mode, setMode] = useState<"informal" | "formal">("informal");
-  const [contactId, setContactId] = useState<number | "">("");
-  const [templateId, setTemplateId] = useState<number | "">("");
+  const [contactId, setContactId] = useState<string>("");
+  const [templateId, setTemplateId] = useState<string>("");
   const [datasetName, setDatasetName] = useState("");
   const [specificAsk, setSpecificAsk] = useState("");
   const [yourName, setYourName] = useState("");
@@ -22,7 +22,7 @@ export default function Composer() {
 
   const { toast } = useToast();
   const { data: contacts } = useListContacts();
-  const { data: templates } = useListTemplates({ query: { mode } });
+  const { data: templates } = useListTemplates({ mode });
 
   const { mutate: draftEmail, isPending: drafting } = useDraftEmail({
     mutation: {
@@ -49,7 +49,10 @@ export default function Composer() {
   const { mutateAsync: generateLetter, isPending: downloading } = useGenerateLetter();
 
   const handleGenerate = () => {
-    if (!contactId || !templateId) return toast({ variant: "destructive", title: "Error", description: "Select contact and template" });
+    if (!contactId || !templateId) {
+      toast({ variant: "destructive", title: "Error", description: "Select contact and template" });
+      return;
+    }
     draftEmail({
       data: {
         contactId: Number(contactId),

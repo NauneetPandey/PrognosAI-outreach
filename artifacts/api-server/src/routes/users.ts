@@ -59,7 +59,7 @@ router.post("/users", requireMaster, async (req: AuthenticatedRequest, res) => {
 
 router.put("/users/:id", requireMaster, async (req: AuthenticatedRequest, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(String(req.params.id), 10);
     const { name, role, password } = req.body;
     const updates: Record<string, unknown> = {};
     if (name) updates.name = name;
@@ -80,7 +80,7 @@ router.put("/users/:id", requireMaster, async (req: AuthenticatedRequest, res) =
 
 router.delete("/users/:id", requireMaster, async (req: AuthenticatedRequest, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(String(req.params.id), 10);
     if (id === req.user!.userId) {
       res.status(400).json({ error: "BadRequest", message: "Cannot delete your own account" });
       return;

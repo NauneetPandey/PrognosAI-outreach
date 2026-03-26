@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Plus, Loader2, Link as LinkIcon, Building2, UserCircle } from "lucide-react";
+import { Search, Plus, Loader2, Link as LinkIcon, Building2, UserCircle, ArrowRight, Mail } from "lucide-react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 

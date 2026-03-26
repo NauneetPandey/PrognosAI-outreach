@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams } from "wouter";
-import { useGetContact, useUpdateContactStatus, useCreateCommunication, type UpdateContactStatusBody } from "@workspace/api-client-react";
+import { useGetContact, useUpdateContactStatus, useCreateCommunication, type UpdateStatusRequest } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -41,7 +41,7 @@ export default function Thread() {
   if (isLoading || !contact) return <div className="h-full flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
 
   const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    updateStatus({ id: contactId, data: { status: e.target.value as UpdateContactStatusBody["status"] } });
+    updateStatus({ id: contactId, data: { status: e.target.value as UpdateStatusRequest["status"] } });
   };
 
   const handleLogSubmit = (e: React.FormEvent) => {
@@ -168,8 +168,10 @@ export default function Thread() {
                     {!item.isStatus && item.subject && <p className="text-sm font-medium text-slate-700 mt-2 mb-1">{item.subject}</p>}
                     {!item.isStatus && item.body && <p className="text-sm text-slate-600 line-clamp-4 leading-relaxed">{item.body}</p>}
                     <p className="text-xs text-slate-400 mt-3 font-medium flex items-center gap-1.5">
-                      <div className="w-4 h-4 rounded-full bg-slate-200 flex items-center justify-center text-[8px] text-slate-600 uppercase">{item.changedByName?.charAt(0) || item.loggedByName?.charAt(0)}</div>
-                      {item.changedByName || item.loggedByName}
+                      <div className="w-4 h-4 rounded-full bg-slate-200 flex items-center justify-center text-[8px] text-slate-600 uppercase">
+                        {item.isStatus ? item.changedByName?.charAt(0) : item.loggedByName?.charAt(0)}
+                      </div>
+                      {item.isStatus ? item.changedByName : item.loggedByName}
                     </p>
                   </div>
                 </motion.div>

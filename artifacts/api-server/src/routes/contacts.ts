@@ -112,7 +112,7 @@ router.post("/contacts", requireEditor, async (req: AuthenticatedRequest, res) =
 
 router.get("/contacts/:id", async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
+    const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) {
       res.status(400).json({ error: "BadRequest", message: "Invalid contact id" });
       return;
@@ -192,7 +192,7 @@ router.get("/contacts/:id", async (req, res) => {
 
 router.put("/contacts/:id", requireEditor, async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
+    const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) {
       res.status(400).json({ error: "BadRequest", message: "Invalid contact id" });
       return;
@@ -216,7 +216,7 @@ router.put("/contacts/:id", requireEditor, async (req, res) => {
 
 router.delete("/contacts/:id", requireEditor, async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
+    const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) {
       res.status(400).json({ error: "BadRequest", message: "Invalid contact id" });
       return;
@@ -231,7 +231,7 @@ router.delete("/contacts/:id", requireEditor, async (req, res) => {
 
 router.put("/contacts/:id/status", requireEditor, async (req: AuthenticatedRequest, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
+    const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) {
       res.status(400).json({ error: "BadRequest", message: "Invalid contact id" });
       return;
