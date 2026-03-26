@@ -1,4 +1,4 @@
-modules = ["nodejs-24"]
+modules = ["nodejs-24", "postgresql-16"]
 
 [[artifacts]]
 id = "artifacts/api-server"
@@ -33,3 +33,6 @@ HOSTINGER_SMTP_PORT = "465"
 HOSTINGER_SMTP_USER = "contact@prognosai.in"
 HOSTINGER_IMAP_HOST = "imap.hostinger.com"
 HOSTINGER_IMAP_PORT = "993"
+
+[nix]
+channel = "stable-25_05"
