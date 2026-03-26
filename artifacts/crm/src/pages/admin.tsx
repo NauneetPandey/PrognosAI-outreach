@@ -3,8 +3,11 @@ import { useAuth } from "@/hooks/use-auth";
 import {
   useListUsers, useGetApiStatus, useListTemplates, useGetFollowupConfig,
   useCreateUser, useUpdateUser, useDeleteUser, useUpdateFollowupConfig,
+  useCreateTemplate, useUpdateTemplate, useDeleteTemplate,
+  useGetUsersActivity,
   type CreateUserRequest, type UpdateFollowupConfigRequestConfigsItem,
   type UpdateFollowupConfigRequestConfigsItemTrack,
+  type CreateTemplateRequest, type Template, type CreateTemplateRequestTrack,
 } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -12,31 +15,54 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Loader2, Download, CheckCircle2, XCircle, Plus, Trash2, Edit2 } from "lucide-react";
+import { Loader2, Download, CheckCircle2, XCircle, Plus, Trash2, Edit2, Mail, Phone, Calendar, MessageSquare, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 type RoleValue = "master" | "editor" | "viewer";
+type ModeValue = "informal" | "formal";
+
+function activityIcon(type: string) {
+  if (type === "email_sent" || type === "email_received") return <Mail className="w-4 h-4 text-blue-500" />;
+  if (type === "call") return <Phone className="w-4 h-4 text-green-500" />;
+  if (type === "meeting") return <Calendar className="w-4 h-4 text-purple-500" />;
+  if (type === "letter_sent") return <FileText className="w-4 h-4 text-orange-500" />;
+  return <MessageSquare className="w-4 h-4 text-slate-400" />;
+}
 
 export default function Admin() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [exporting, setExporting] = useState(false);
 
+  // User management state
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [newRole, setNewRole] = useState<RoleValue>("viewer");
-
   const [editUserId, setEditUserId] = useState<number | null>(null);
   const [editRole, setEditRole] = useState<RoleValue>("viewer");
 
-  const { data: users, isLoading: loadingUsers, refetch: refetchUsers } = useListUsers();
-  const { data: apiStatus } = useGetApiStatus();
-  const { data: templates } = useListTemplates();
-  const { data: followupConfigs, refetch: refetchConfig } = useGetFollowupConfig();
+  // Template management state
+  const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
+  const [editingTemplate, setEditingTemplate] = useState<Template | null>(null);
+  const [tplName, setTplName] = useState("");
+  const [tplTrack, setTplTrack] = useState<CreateTemplateRequestTrack>("all");
+  const [tplMode, setTplMode] = useState<ModeValue>("informal");
+  const [tplSubject, setTplSubject] = useState("");
+  const [tplBody, setTplBody] = useState("");
+
+  // Follow-up config state
   const [configEdits, setConfigEdits] = useState<Record<string, number>>({});
 
+  // Data fetching
+  const { data: users, isLoading: loadingUsers, refetch: refetchUsers } = useListUsers();
+  const { data: apiStatus } = useGetApiStatus();
+  const { data: templates, refetch: refetchTemplates } = useListTemplates();
+  const { data: followupConfigs, refetch: refetchConfig } = useGetFollowupConfig();
+  const { data: activityItems, isLoading: loadingActivity } = useGetUsersActivity();
+
+  // User mutations
   const { mutate: createUser, isPending: creating } = useCreateUser({
     mutation: {
       onSuccess: () => {
@@ -63,6 +89,37 @@ export default function Admin() {
     }
   });
 
+  // Template mutations
+  const { mutate: createTemplate, isPending: creatingTemplate } = useCreateTemplate({
+    mutation: {
+      onSuccess: () => {
+        toast({ title: "Template created" });
+        closeTemplateDialog();
+        refetchTemplates();
+      },
+      onError: (e: { message?: string }) => toast({ variant: "destructive", title: "Create failed", description: e.message })
+    }
+  });
+
+  const { mutate: updateTemplate, isPending: updatingTemplate } = useUpdateTemplate({
+    mutation: {
+      onSuccess: () => {
+        toast({ title: "Template updated" });
+        closeTemplateDialog();
+        refetchTemplates();
+      },
+      onError: (e: { message?: string }) => toast({ variant: "destructive", title: "Update failed", description: e.message })
+    }
+  });
+
+  const { mutate: deleteTemplate } = useDeleteTemplate({
+    mutation: {
+      onSuccess: () => { toast({ title: "Template deleted" }); refetchTemplates(); },
+      onError: (e: { message?: string }) => toast({ variant: "destructive", title: "Delete failed", description: e.message })
+    }
+  });
+
+  // Follow-up config mutation
   const { mutate: updateFollowup, isPending: savingConfig } = useUpdateFollowupConfig({
     mutation: {
       onSuccess: () => { toast({ title: "Follow-up intervals saved" }); setConfigEdits({}); refetchConfig(); },
@@ -113,6 +170,44 @@ export default function Admin() {
     updateFollowup({ data: { configs } });
   };
 
+  function openCreateTemplate() {
+    setEditingTemplate(null);
+    setTplName(""); setTplTrack("all" as CreateTemplateRequestTrack); setTplMode("informal"); setTplSubject(""); setTplBody("");
+    setTemplateDialogOpen(true);
+  }
+
+  function openEditTemplate(t: Template) {
+    setEditingTemplate(t);
+    setTplName(t.name);
+    setTplTrack(t.track as CreateTemplateRequestTrack);
+    setTplMode(t.mode as ModeValue);
+    setTplSubject(t.subjectTemplate ?? "");
+    setTplBody(t.bodyTemplate);
+    setTemplateDialogOpen(true);
+  }
+
+  function closeTemplateDialog() {
+    setTemplateDialogOpen(false);
+    setEditingTemplate(null);
+  }
+
+  function handleSaveTemplate(e: React.FormEvent) {
+    e.preventDefault();
+    const data: CreateTemplateRequest = {
+      name: tplName,
+      track: tplTrack,
+      mode: tplMode as CreateTemplateRequest["mode"],
+      subjectTemplate: tplSubject || undefined,
+      bodyTemplate: tplBody,
+      variablesList: [],
+    };
+    if (editingTemplate) {
+      updateTemplate({ id: editingTemplate.id, data });
+    } else {
+      createTemplate({ data });
+    }
+  }
+
   const StatusIcon = ({ ok }: { ok?: boolean }) =>
     ok ? <CheckCircle2 className="w-5 h-5 text-teal-500" /> : <XCircle className="w-5 h-5 text-red-500" />;
 
@@ -122,15 +217,16 @@ export default function Admin() {
     <div className="h-full flex flex-col max-w-6xl mx-auto">
       <div className="mb-6">
         <h1 className="text-3xl font-display font-bold text-slate-900">Admin Settings</h1>
-        <p className="text-slate-500 mt-1">Manage users, follow-up config, and API integrations.</p>
+        <p className="text-slate-500 mt-1">Manage users, templates, follow-up config, and API integrations.</p>
       </div>
 
       <Tabs defaultValue="users" className="flex-1 flex flex-col">
-        <TabsList className="bg-slate-200/50 p-1 rounded-xl w-fit mb-6">
-          <TabsTrigger value="users" className="rounded-lg px-6 data-[state=active]:bg-white data-[state=active]:shadow-sm">Users</TabsTrigger>
-          <TabsTrigger value="templates" className="rounded-lg px-6 data-[state=active]:bg-white data-[state=active]:shadow-sm">Templates</TabsTrigger>
-          <TabsTrigger value="followup" className="rounded-lg px-6 data-[state=active]:bg-white data-[state=active]:shadow-sm">Follow-up Config</TabsTrigger>
-          <TabsTrigger value="system" className="rounded-lg px-6 data-[state=active]:bg-white data-[state=active]:shadow-sm">System & APIs</TabsTrigger>
+        <TabsList className="bg-slate-200/50 p-1 rounded-xl w-fit mb-6 flex-wrap gap-1">
+          <TabsTrigger value="users" className="rounded-lg px-5 data-[state=active]:bg-white data-[state=active]:shadow-sm">Users</TabsTrigger>
+          <TabsTrigger value="templates" className="rounded-lg px-5 data-[state=active]:bg-white data-[state=active]:shadow-sm">Templates</TabsTrigger>
+          <TabsTrigger value="followup" className="rounded-lg px-5 data-[state=active]:bg-white data-[state=active]:shadow-sm">Follow-up Config</TabsTrigger>
+          <TabsTrigger value="activity" className="rounded-lg px-5 data-[state=active]:bg-white data-[state=active]:shadow-sm">Team Activity</TabsTrigger>
+          <TabsTrigger value="system" className="rounded-lg px-5 data-[state=active]:bg-white data-[state=active]:shadow-sm">System & APIs</TabsTrigger>
         </TabsList>
 
         {/* Users Tab */}
@@ -226,6 +322,61 @@ export default function Admin() {
 
         {/* Templates Tab */}
         <TabsContent value="templates" className="mt-0">
+          <div className="flex justify-between items-center mb-4">
+            <p className="text-sm text-slate-500">Manage email and letter templates used in outreach.</p>
+            <Button onClick={openCreateTemplate} size="sm" className="bg-primary hover:bg-teal-600 text-white rounded-xl">
+              <Plus className="w-4 h-4 mr-1.5" /> New Template
+            </Button>
+          </div>
+
+          <Dialog open={templateDialogOpen} onOpenChange={(open) => { if (!open) closeTemplateDialog(); }}>
+            <DialogContent className="sm:max-w-[520px] rounded-2xl p-6">
+              <DialogHeader>
+                <DialogTitle className="font-display text-xl">{editingTemplate ? "Edit Template" : "New Template"}</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleSaveTemplate} className="space-y-4 mt-4">
+                <Input value={tplName} onChange={(e) => setTplName(e.target.value)} placeholder="Template name" required className="rounded-xl h-11 bg-slate-50" />
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs text-slate-500 mb-1">Track</label>
+                    <select value={tplTrack} onChange={(e) => setTplTrack(e.target.value as CreateTemplateRequestTrack)} className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none">
+                      <option value="all">All</option>
+                      <option value="clinical_lab">Hospital / Lab</option>
+                      <option value="research">Research</option>
+                      <option value="government">Government</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-500 mb-1">Mode</label>
+                    <select value={tplMode} onChange={(e) => setTplMode(e.target.value as ModeValue)} className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none">
+                      <option value="informal">Informal (email)</option>
+                      <option value="formal">Formal (letter)</option>
+                    </select>
+                  </div>
+                </div>
+                <Input value={tplSubject} onChange={(e) => setTplSubject(e.target.value)} placeholder="Subject line (optional)" className="rounded-xl h-11 bg-slate-50" />
+                <div>
+                  <label className="block text-xs text-slate-500 mb-1">Body — use {"{{name}}"}, {"{{org}}"}, {"{{role}}"} as placeholders</label>
+                  <textarea
+                    value={tplBody}
+                    onChange={(e) => setTplBody(e.target.value)}
+                    required
+                    rows={8}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-primary/20 resize-y"
+                    placeholder="Dear {{name}},&#10;&#10;We are reaching out from PrognosAI..."
+                  />
+                </div>
+                <div className="flex justify-end gap-3 pt-2">
+                  <Button type="button" variant="outline" onClick={closeTemplateDialog} className="rounded-xl">Cancel</Button>
+                  <Button type="submit" disabled={creatingTemplate || updatingTemplate} className="bg-primary hover:bg-teal-600 text-white rounded-xl">
+                    {(creatingTemplate || updatingTemplate) && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                    {editingTemplate ? "Save Changes" : "Create Template"}
+                  </Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {templates?.map((t) => (
               <Card key={t.id} className="border-slate-200 shadow-sm hover:shadow-md transition-all rounded-2xl bg-white">
@@ -237,7 +388,18 @@ export default function Admin() {
                   <CardTitle className="text-lg font-display text-slate-800">{t.name}</CardTitle>
                 </CardHeader>
                 <CardContent className="p-5 pt-0">
-                  <p className="text-xs text-slate-400 mt-2 line-clamp-3 bg-slate-50 p-3 rounded-xl border border-slate-100">{t.bodyTemplate}</p>
+                  {t.subjectTemplate && (
+                    <p className="text-xs text-slate-500 mb-2 font-medium">Subject: {t.subjectTemplate}</p>
+                  )}
+                  <p className="text-xs text-slate-400 line-clamp-3 bg-slate-50 p-3 rounded-xl border border-slate-100">{t.bodyTemplate}</p>
+                  <div className="flex justify-end gap-2 mt-3">
+                    <Button variant="ghost" size="sm" onClick={() => openEditTemplate(t)} className="rounded-lg h-8 px-2 text-slate-500 hover:text-primary">
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={() => deleteTemplate({ id: t.id })} className="rounded-lg h-8 px-2 text-slate-500 hover:text-red-500">
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))}
@@ -277,6 +439,47 @@ export default function Admin() {
                   {savingConfig && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Save Intervals
                 </Button>
               </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Team Activity Tab */}
+        <TabsContent value="activity" className="mt-0">
+          <Card className="border-slate-200 shadow-md rounded-2xl bg-white">
+            <CardHeader className="border-b border-slate-100 bg-slate-50 pb-4">
+              <CardTitle className="text-lg font-display text-slate-800">All Team Activity</CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              {loadingActivity ? (
+                <div className="p-8 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>
+              ) : !activityItems?.length ? (
+                <div className="p-8 text-center text-slate-400 text-sm">No activity logged yet.</div>
+              ) : (
+                <div className="divide-y divide-slate-100">
+                  {activityItems.map((item) => (
+                    <div key={item.id} className="flex items-start gap-4 px-6 py-4 hover:bg-slate-50/50">
+                      <div className="mt-0.5 flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+                        {activityIcon(item.type)}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-medium text-slate-800 text-sm">{item.userName}</span>
+                          <Badge variant="outline" className="text-xs capitalize border-slate-200">{item.type.replace("_", " ")}</Badge>
+                        </div>
+                        <p className="text-sm text-slate-600 mt-0.5">{item.description}</p>
+                        {(item.contactName || item.orgName) && (
+                          <p className="text-xs text-slate-400 mt-0.5">
+                            {[item.contactName, item.orgName].filter(Boolean).join(" · ")}
+                          </p>
+                        )}
+                      </div>
+                      <div className="text-xs text-slate-400 flex-shrink-0 mt-0.5">
+                        {new Date(item.timestamp).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

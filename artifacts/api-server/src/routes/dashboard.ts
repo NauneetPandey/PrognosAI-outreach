@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, contactsTable, communicationsTable, organisationsTable, usersTable } from "@workspace/db";
-import { eq, desc, sql, and, lte } from "drizzle-orm";
+import { eq, desc, sql, and, gt } from "drizzle-orm";
 import { requireAuth } from "../middlewares/auth.js";
 
 const router = Router();
@@ -62,7 +62,61 @@ router.get("/dashboard/actions", async (req, res) => {
       track: c.orgCategory ?? "research",
     }));
 
-    res.json({ followupsDue, unrespondedReplies: [] });
+    // Find contacts with an inbound reply (email_received) that have no subsequent outbound comm
+    const receivedComms = await db
+      .select({
+        contactId: communicationsTable.contactId,
+        latestReceivedAt: sql<Date>`max(${communicationsTable.timestamp})`,
+      })
+      .from(communicationsTable)
+      .where(sql`${communicationsTable.type} = 'email_received'`)
+      .groupBy(communicationsTable.contactId);
+
+    const unrespondedReplies: Array<{
+      contactId: number;
+      contactName: string;
+      orgName: string;
+      receivedAt: Date | null;
+    }> = [];
+
+    for (const received of receivedComms) {
+      // Check if there is any outbound comm after the latest received timestamp
+      const [outbound] = await db
+        .select({ id: communicationsTable.id })
+        .from(communicationsTable)
+        .where(
+          and(
+            eq(communicationsTable.contactId, received.contactId),
+            sql`${communicationsTable.type} IN ('email_sent', 'letter_sent', 'call', 'meeting', 'message')`,
+            gt(communicationsTable.timestamp, received.latestReceivedAt)
+          )
+        )
+        .limit(1);
+
+      if (!outbound) {
+        const [contact] = await db
+          .select({
+            id: contactsTable.id,
+            name: contactsTable.name,
+            orgName: organisationsTable.name,
+          })
+          .from(contactsTable)
+          .leftJoin(organisationsTable, eq(contactsTable.orgId, organisationsTable.id))
+          .where(eq(contactsTable.id, received.contactId))
+          .limit(1);
+
+        if (contact) {
+          unrespondedReplies.push({
+            contactId: contact.id,
+            contactName: contact.name,
+            orgName: contact.orgName ?? "",
+            receivedAt: received.latestReceivedAt,
+          });
+        }
+      }
+    }
+
+    res.json({ followupsDue, unrespondedReplies });
   } catch (err) {
     req.log.error({ err }, "Dashboard actions error");
     res.status(500).json({ error: "InternalServerError" });
