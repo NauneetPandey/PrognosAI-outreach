@@ -87,7 +87,8 @@ export default function Composer() {
           datasetName,
           specificAsk,
           yourName,
-          subject: draftSubject
+          subject: draftSubject,
+          body: draftBody || undefined
         }
       });
       // Download blob

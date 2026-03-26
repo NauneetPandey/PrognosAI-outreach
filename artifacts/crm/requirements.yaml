@@ -14,5 +14,7 @@ images:
     aspect_ratio: "16:9"
 
 notes:
-  - "Assuming customFetch in generated API uses standard window.fetch which we will intercept to add the JWT."
-  - "Assuming standard shadcn UI components exist in src/components/ui/."
+  - "Auth uses httpOnly cookie (crm_token). customFetch sends credentials:include. No JWT in response body or localStorage."
+  - "AI drafting uses Gemini 1.5 Flash via @google/generative-ai. No Anthropic/Claude dependency."
+  - "Lead Discovery uses SerpAPI (HTTP) + Hunter.io for email enrichment. No Playwright dependency."
+  - "Standard shadcn UI components exist in src/components/ui/."

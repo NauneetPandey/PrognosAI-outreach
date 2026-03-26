@@ -395,6 +395,7 @@ export interface LetterRequest {
   specificAsk?: string | null;
   yourName?: string | null;
   subject?: string | null;
+  body?: string | null;
 }
 
 export interface ConfirmLetterRequest {

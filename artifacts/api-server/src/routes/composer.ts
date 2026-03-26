@@ -161,7 +161,7 @@ router.post("/composer/send", requireEditor, async (req: AuthenticatedRequest, r
 
 router.post("/composer/letter", requireEditor, async (req: AuthenticatedRequest, res) => {
   try {
-    const { contactId, templateId, datasetName, specificAsk, yourName, subject } = req.body;
+    const { contactId, templateId, datasetName, specificAsk, yourName, subject, body: providedBody } = req.body;
 
     const data = await getContactWithOrg(contactId);
     if (!data) {
@@ -185,17 +185,20 @@ router.post("/composer/letter", requireEditor, async (req: AuthenticatedRequest,
       your_name: yourName || user?.name || "PrognosAI Team",
     };
 
-    const baseBody = fillTemplate(template.bodyTemplate, vars);
-    const aiPrompt = `You are drafting a formal institutional letter for PrognosAI, an AI-based preventive health startup.
+    let letterBody: string;
+    if (typeof providedBody === "string" && providedBody.trim()) {
+      letterBody = providedBody.trim();
+    } else {
+      const baseBody = fillTemplate(template.bodyTemplate, vars);
+      const aiPrompt = `You are drafting a formal institutional letter for PrognosAI, an AI-based preventive health startup.
 Context: Writing to ${data.contact.name} (${data.contact.role || "Director"}) at ${data.org?.name || "the institution"}.
 Template body: ${baseBody}
 Dataset interest: ${datasetName || "health/biomarker datasets"}.
 Specific ask: ${specificAsk || "formal data collaboration"}.
 Sender: ${vars.your_name}.
 Write a complete, formal letter body in professional Indian institutional style. Use proper honorifics. Return only the letter body content.`;
-
-    let letterBody = await generateDraftWithAI(aiPrompt);
-    if (!letterBody) letterBody = baseBody;
+      letterBody = await generateDraftWithAI(aiPrompt) || baseBody;
+    }
 
     const today = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
     const letterSubject = subject || `Re: Data Partnership Proposal — PrognosAI x ${data.org?.name || "Your Institution"}`;

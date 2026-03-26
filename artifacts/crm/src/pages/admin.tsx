@@ -488,13 +488,9 @@ export default function Admin() {
               <CardTitle className="text-lg font-display text-slate-800">API Integrations Status</CardTitle>
             </CardHeader>
             <CardContent className="p-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div className="flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-slate-50">
-                  <span className="font-medium text-slate-700">Claude AI</span>
-                  <StatusIcon ok={apiStatus?.anthropic} />
-                </div>
-                <div className="flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-slate-50">
-                  <span className="font-medium text-slate-700">Gemini AI</span>
+                  <span className="font-medium text-slate-700">Gemini AI (Drafts)</span>
                   <StatusIcon ok={apiStatus?.gemini} />
                 </div>
                 <div className="flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-slate-50">
