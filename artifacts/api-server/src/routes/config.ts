@@ -50,7 +50,6 @@ router.put("/config/followup", requireMaster, async (req: AuthenticatedRequest, 
 
 router.get("/config/api-status", async (req, res) => {
   res.json({
-    anthropic: !!process.env["ANTHROPIC_API_KEY"],
     gemini: !!process.env["GEMINI_API_KEY"],
     hunterIo: !!process.env["HUNTER_API_KEY"],
     smtpConfigured: !!(process.env["HOSTINGER_SMTP_HOST"] && process.env["HOSTINGER_SMTP_PASSWORD"]),

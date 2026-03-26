@@ -197,12 +197,23 @@ router.put("/contacts/:id", requireEditor, async (req, res) => {
       res.status(400).json({ error: "BadRequest", message: "Invalid contact id" });
       return;
     }
-    const { name, role, email, phone, linkedinUrl, assignedUserId, nextFollowupDate, notes } = req.body;
-    const [contact] = await db.update(contactsTable).set({
-      name, role: role || null, email: email || null, phone: phone || null,
-      linkedinUrl: linkedinUrl || null, assignedUserId: assignedUserId || null,
-      nextFollowupDate: nextFollowupDate || null, notes: notes || null,
-    }).where(eq(contactsTable.id, id)).returning();
+    const body = req.body as Record<string, unknown>;
+    const updates: Partial<typeof contactsTable.$inferInsert> = {};
+    if ("name" in body && typeof body.name === "string") updates.name = body.name;
+    if ("role" in body) updates.role = typeof body.role === "string" && body.role ? body.role : null;
+    if ("email" in body) updates.email = typeof body.email === "string" && body.email ? body.email : null;
+    if ("phone" in body) updates.phone = typeof body.phone === "string" && body.phone ? body.phone : null;
+    if ("linkedinUrl" in body) updates.linkedinUrl = typeof body.linkedinUrl === "string" && body.linkedinUrl ? body.linkedinUrl : null;
+    if ("assignedUserId" in body) updates.assignedUserId = body.assignedUserId != null ? Number(body.assignedUserId) : null;
+    if ("nextFollowupDate" in body) updates.nextFollowupDate = body.nextFollowupDate != null ? String(body.nextFollowupDate) : null;
+    if ("notes" in body) updates.notes = typeof body.notes === "string" && body.notes ? body.notes : null;
+
+    if (Object.keys(updates).length === 0) {
+      res.status(400).json({ error: "BadRequest", message: "No valid fields provided" });
+      return;
+    }
+
+    const [contact] = await db.update(contactsTable).set(updates).where(eq(contactsTable.id, id)).returning();
     if (!contact) {
       res.status(404).json({ error: "NotFound" });
       return;
