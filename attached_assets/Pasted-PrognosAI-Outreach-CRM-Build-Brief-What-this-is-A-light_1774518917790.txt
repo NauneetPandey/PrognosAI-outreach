@@ -1,0 +1,91 @@
+PrognosAI Outreach CRM — Build Brief
+What this is: A lightweight internal CRM for managing data partnership outreach. PrognosAI is a preventive health AI startup in India. We need to reach researchers, government bodies, hospitals, and diagnostic labs to acquire biomarker datasets for training our risk prediction models. This tool manages that entire process — finding the right people, drafting communications, tracking responses, and surfacing daily actions.
+Who uses it: Maximum 5 users. Role system required — Master (full access including user management), Editor (can create/edit/send), Viewer (read-only). One admin screen where the Master manages users and roles. Authentication is simple email + password, no social login needed.
+
+Tech Stack Preference
+
+Frontend: React
+Backend: FastAPI or Node/Express — builder's choice, whichever is faster to ship
+Database: PostgreSQL (Railway or Supabase free tier)
+Email sending: SMTP via Hostinger. Outgoing email is contact@prognosai.in. Credentials will be provided as environment variables. Do not hardcode.
+LLM for drafting: Claude API (Anthropic). Key provided as env variable.
+Scraping: Playwright or equivalent for web, plus Hunter.io API for email finding (key as env variable)
+Hosting: Replit Core
+
+
+Five Core Modules
+Module 1: Dashboard (Home Screen)
+This is what every user sees on login. Three panels:
+Panel A — Actions Today. Shows: emails that need a follow-up today (based on last contact date + follow-up interval set per contact), any replies that have come in and haven't been actioned, calls or meetings the user has manually logged as due today. Each action is clickable and takes you directly to that contact's thread.
+Panel B — Pipeline Overview. Three columns for the three outreach tracks: Research & Academic, Government & Ministry, Clinical & Labs. Each column shows count of contacts at each stage: Identified → Contacted → Responded → In Discussion → Closed (won or lost). Simple funnel view.
+Panel C — Recent Activity. Last 10 actions taken by any user across the system — sent emails, logged calls, status changes.
+Module 2: Lead Finder
+Two modes that must coexist:
+Mode A — Pre-loaded Seed List. On first run, the system should come with approximately 60-80 pre-loaded target organisations. These include: ICMR Data Repository, AIKosh / IndiaAI Mission, MDRF Chennai (Dr. Mohan's group), PHFI / CARRS study, NFHS / IIPS Mumbai, key AIIMS campuses, CMC Vellore, PGIMER Chandigarh, major NABL-accredited lab chains (Dr. Lal PathLabs, Thyrocare, SRL Diagnostics, Metropolis Healthcare, Redcliffe Labs), and Ministry of Health and Family Welfare. For each, store: org name, category, website URL, known primary contact if any, notes.
+Mode B — Discovery. User enters a search query ("NABL accredited labs in Uttar Pradesh" or "diabetes research India") and the system runs a search, scrapes results, and presents candidate organisations to add to the list. User reviews and approves before anything is added. This is not automatic — it surfaces candidates, human approves.
+For each lead, the system attempts to find a contact person: scrapes the org's website for relevant names (Research Head, Director, Lab Manager, Data Officer), and runs Hunter.io API to attempt email finding. If email is not found, it should flag as "Email needed — try pattern: firstname.lastname@domain.com" based on other emails found at that domain.
+All leads go into a master leads table with: org name, org type (Research / Government / Hospital / Lab), contact name, contact role, email, phone (manual entry), LinkedIn URL, website, current status, assigned user, notes, next follow-up date.
+Module 3: Outreach Composer
+Two distinct modes — this is important, they produce different output:
+Mode A — Informal Email. For researchers, lab managers, data officers. Conversational tone. User selects a contact, picks a template (Introduction, Follow-up, Data Request, Thank You / Next Steps), the system pre-fills the contact's name and org and any context already stored, then calls Claude API to personalise the draft. User reviews, edits, and sends. Email is sent via Hostinger SMTP from contact@prognosai.in and logged against the contact record.
+Mode B — Formal Letter. For government ministries, ICMR formal requests, institutional collaboration proposals. Generates a structured document with: PrognosAI letterhead details, formal salutation, subject reference, body with appropriate formal language, signature block. Output is a downloadable PDF or DOCX. User does NOT send this via the system — they download it and submit through the official channel. System logs that the letter was generated and sent (manual confirmation by user).
+Template library: the system should ship with base templates for each type. User can edit templates. Templates support variables: {{contact_name}}, {{org_name}}, {{dataset_name}}, {{specific_ask}}, {{your_name}}. Claude fills in the gaps and adjusts tone based on org type.
+Module 4: Thread Tracker
+This is the communication history per contact. For each contact, a timeline view showing:
+
+Every email sent (with full body, timestamp, sender)
+Every reply received — the system should be able to check for replies via IMAP on contact@prognosai.in and match them to the right contact record. If IMAP polling is complex, a fallback is fine: user manually pastes reply content and marks "reply received"
+Manual log entries: user can log a call (date, duration, summary, outcome), a meeting (same), or a WhatsApp/message exchange (summary only). These appear in the timeline alongside emails.
+Status change history: when the contact moved from Contacted to Responded, who changed it, when
+
+At the top of each contact page: current status, assigned user, next follow-up date (editable), a notes field for free-form context.
+The system should send an internal notification (in-app, not email) when a reply is detected for a contact assigned to a user.
+Module 5: Admin Screen
+Only visible to Master role. Functions:
+
+Add/remove users, assign roles
+View all users' recent activity
+Manage email templates (create, edit, delete)
+Configure follow-up intervals per outreach track (e.g., Research: follow up after 7 days, Government: follow up after 14 days)
+API key management: shows which keys are configured (Hunter.io, Claude, Hostinger SMTP). Does not show key values, just green/red status.
+Export: export full leads table to CSV
+
+
+Data Model — Key Tables
+The builder should design their own schema but these entities must exist:
+users — id, name, email, password_hash, role (master/editor/viewer), created_at, last_login
+organisations — id, name, category, website, notes, created_by, created_at
+contacts — id, org_id, name, role, email, phone, linkedin_url, status, assigned_user_id, next_followup_date, notes, created_at
+contact_status_log — id, contact_id, old_status, new_status, changed_by, changed_at
+communications — id, contact_id, type (email_sent / email_received / call / meeting / message), subject, body, timestamp, logged_by, attachments
+templates — id, name, track (research/government/clinical_lab), mode (informal/formal), subject_template, body_template, variables_list, created_by, updated_at
+follow_up_config — id, track, default_interval_days, updated_by
+
+Things the Builder Should Ask About or Decide
+The brief is intentionally not prescriptive on these — builder should propose an approach and flag it:
+
+IMAP reply detection. Polling contact@prognosai.in via IMAP to match replies to contact records is useful but adds complexity. Builder should propose: implement fully, implement as optional toggle, or skip for v1 and let user manually log replies. Whichever is chosen, flag it clearly.
+Duplicate detection. If two users try to add the same organisation, how should the system handle it? Builder should propose a matching strategy (domain-level dedup? name matching?).
+The discovery scraping depth. For Mode B of Lead Finder, how deep should scraping go? Builder should propose what sources to hit (Google search results? LinkedIn? Specific directories?) and flag any legal/rate-limit concerns with the approach.
+Letter generation format. DOCX vs PDF for formal letters — builder should pick the more practical one for their stack and flag the choice.
+Mobile responsiveness. The brief assumes desktop use. Builder should flag if they plan to make it mobile-responsive or desktop-only and why.
+Notification system. In-app notifications are mentioned. Builder should propose the simplest implementation (polling? websockets? just a badge on next page load?) rather than over-engineering.
+
+
+What Success Looks Like at v1
+A user should be able to: log in, see their 3 follow-ups due today, click one, review the email thread, click compose follow-up, have a draft ready in 30 seconds, edit it, send it, and have it logged automatically. That entire flow should work end to end before anything else is considered done.
+
+Environment Variables Needed (provide before build starts)
+HOSTINGER_SMTP_HOST=
+HOSTINGER_SMTP_PORT=
+HOSTINGER_SMTP_USER=contact@prognosai.in
+HOSTINGER_SMTP_PASSWORD=
+HOSTINGER_IMAP_HOST=
+HOSTINGER_IMAP_PASSWORD=
+ANTHROPIC_API_KEY=
+HUNTER_API_KEY=
+DATABASE_URL=
+JWT_SECRET=
+
+That is the complete brief. The builder has enough to start, the role system and data model are clear, the two outreach modes are explicit, and there are five specific open questions where I want their input before they make those calls. The flow I described at the end — login to sent email in under 30 seconds — is the acceptance criteria for v1 being done.
+One thing I want to flag before you hand this to Replit, Nauneet: the IMAP reply detection is the only technically risky piece. If Hostinger's IMAP has rate limits or the matching logic is flawed, it creates more noise than value. I'd push the builder to propose v1 without it — manual reply logging — and add it in v2 once the core flow is proven. Much lower risk.
