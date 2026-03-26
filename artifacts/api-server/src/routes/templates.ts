@@ -22,7 +22,7 @@ router.get("/templates", async (req, res) => {
   }
 });
 
-router.post("/templates", requireEditor, async (req: AuthenticatedRequest, res) => {
+router.post("/templates", requireMaster, async (req: AuthenticatedRequest, res) => {
   try {
     const { name, track, mode, subjectTemplate, bodyTemplate, variablesList } = req.body;
     if (!name || !track || !mode || !bodyTemplate) {
@@ -45,7 +45,7 @@ router.post("/templates", requireEditor, async (req: AuthenticatedRequest, res) 
   }
 });
 
-router.put("/templates/:id", requireEditor, async (req, res) => {
+router.put("/templates/:id", requireMaster, async (req, res) => {
   try {
     const id = parseInt(String(req.params.id), 10);
     const { name, track, mode, subjectTemplate, bodyTemplate, variablesList } = req.body;

@@ -59,13 +59,23 @@ router.post("/discovery/search", requireEditor, async (req, res) => {
       return;
     }
 
+    const serpApiKey = process.env["SERPAPI_KEY"];
     const hunterKey = process.env["HUNTER_API_KEY"];
+
+    if (!serpApiKey) {
+      res.status(503).json({
+        error: "ServiceUnavailable",
+        message: "Discovery requires a SERPAPI_KEY environment variable. Add your SerpAPI key to enable live web search."
+      });
+      return;
+    }
+
     const candidates: DiscoveryCandidate[] = [];
 
     try {
-      const searchUrl = `https://serpapi.com/search.json?q=${encodeURIComponent(query + " India research data")}&num=10&api_key=demo`;
+      const searchUrl = `https://serpapi.com/search.json?q=${encodeURIComponent(query + " India research data")}&num=10&api_key=${serpApiKey}`;
       const searchRes = await axios.get<{ organic_results?: Array<{ link?: string; title?: string; snippet?: string }> }>(
-        searchUrl, { timeout: 5000 }
+        searchUrl, { timeout: 8000 }
       ).catch(() => null);
 
       if (searchRes?.data?.organic_results) {
@@ -95,7 +105,7 @@ router.post("/discovery/search", requireEditor, async (req, res) => {
                   emailConfidence = emails[0].confidence != null ? `${emails[0].confidence}%` : null;
                 }
               } catch {
-                // Hunter.io lookup failed — skip email suggestion for this result
+                // Hunter.io lookup failed — skip email for this result
               }
             }
           }
@@ -115,22 +125,8 @@ router.post("/discovery/search", requireEditor, async (req, res) => {
         }
       }
     } catch (searchErr) {
-      req.log.warn({ searchErr }, "Search API failed, returning empty candidates");
-    }
-
-    if (candidates.length === 0) {
-      res.json([{
-        name: `Discovery results for "${query}"`,
-        website: null,
-        description: "No live search API configured. To enable live discovery, configure a SerpAPI key. Hunter.io key is used for email lookup.",
-        suggestedCategory: "research" as const,
-        suggestedContactName: null,
-        suggestedContactRole: null,
-        suggestedEmail: null,
-        emailConfidence: null,
-        isDuplicate: false,
-        existingOrgId: null,
-      }] satisfies DiscoveryCandidate[]);
+      req.log.warn({ searchErr }, "SerpAPI search failed");
+      res.status(502).json({ error: "BadGateway", message: "Search API request failed. Check SERPAPI_KEY validity." });
       return;
     }
 
