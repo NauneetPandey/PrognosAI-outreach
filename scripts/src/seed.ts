@@ -1,6 +1,7 @@
-import { db, usersTable, organisationsTable, templatesTable, followUpConfigTable } from "@workspace/db";
+import { db, usersTable, organisationsTable, contactsTable, templatesTable, followUpConfigTable } from "@workspace/db";
 import bcrypt from "bcryptjs";
 import { sql } from "drizzle-orm";
+import { seedContacts } from "./seed-contacts.js";
 
 async function seed() {
   console.log("🌱 Seeding database...");
@@ -94,6 +95,9 @@ async function seed() {
 
   await db.insert(organisationsTable).values(orgs);
   console.log(`✅ Seeded ${orgs.length} organisations`);
+
+  const contactCount = await seedContacts();
+  console.log(`✅ Seeded ${contactCount} contacts`);
 
   const templates = [
     {
