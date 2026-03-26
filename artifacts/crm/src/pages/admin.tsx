@@ -15,8 +15,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Loader2, Download, CheckCircle2, XCircle, Plus, Trash2, Edit2, Mail, Phone, Calendar, MessageSquare, FileText } from "lucide-react";
+import { Loader2, Download, CheckCircle2, XCircle, Plus, Trash2, Edit2, Mail, Phone, Calendar, MessageSquare, FileText, UserCheck, UserX, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useEffect, useCallback } from "react";
 
 type RoleValue = "master" | "editor" | "viewer";
 type ModeValue = "informal" | "formal";
@@ -54,6 +55,66 @@ export default function Admin() {
 
   // Follow-up config state
   const [configEdits, setConfigEdits] = useState<Record<string, number>>({});
+
+  // Access requests state
+  type AccessRequest = {
+    id: number;
+    name: string;
+    personalEmail: string;
+    workEmail: string | null;
+    requestedRole: string;
+    organization: string | null;
+    reason: string | null;
+    status: string;
+    createdAt: string;
+  };
+  const [accessRequests, setAccessRequests] = useState<AccessRequest[]>([]);
+  const [loadingRequests, setLoadingRequests] = useState(false);
+  const [reviewingId, setReviewingId] = useState<number | null>(null);
+
+  const fetchAccessRequests = useCallback(async () => {
+    setLoadingRequests(true);
+    try {
+      const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+      const res = await fetch(`${base}/api/access-requests`, { credentials: "include" });
+      if (res.ok) {
+        const data = await res.json() as AccessRequest[];
+        setAccessRequests(data);
+      }
+    } catch (err) {
+      console.error("Failed to fetch access requests", err);
+    } finally {
+      setLoadingRequests(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchAccessRequests();
+  }, [fetchAccessRequests]);
+
+  const reviewRequest = async (id: number, action: "approve" | "deny") => {
+    setReviewingId(id);
+    try {
+      const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+      const res = await fetch(`${base}/api/access-requests/${id}/review`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ action }),
+      });
+      if (res.ok) {
+        toast({ title: action === "approve" ? "Request approved" : "Request denied", description: action === "approve" ? "User credentials sent to their email." : "User notified by email." });
+        void fetchAccessRequests();
+      } else {
+        const err = await res.json() as { message?: string };
+        toast({ variant: "destructive", title: "Error", description: err.message ?? "Failed to review request" });
+      }
+    } catch {
+      toast({ variant: "destructive", title: "Error", description: "Failed to review request" });
+    } finally {
+      setReviewingId(null);
+    }
+  };
 
   // Data fetching
   const { data: users, isLoading: loadingUsers, refetch: refetchUsers } = useListUsers();
@@ -224,6 +285,14 @@ export default function Admin() {
           <TabsTrigger value="followup" className="rounded-lg px-5 data-[state=active]:bg-white data-[state=active]:shadow-sm">Follow-up Config</TabsTrigger>
           <TabsTrigger value="activity" className="rounded-lg px-5 data-[state=active]:bg-white data-[state=active]:shadow-sm">Team Activity</TabsTrigger>
           <TabsTrigger value="system" className="rounded-lg px-5 data-[state=active]:bg-white data-[state=active]:shadow-sm">System & APIs</TabsTrigger>
+          <TabsTrigger value="access" className="rounded-lg px-5 data-[state=active]:bg-white data-[state=active]:shadow-sm">
+            Access Requests
+            {accessRequests.filter(r => r.status === "pending").length > 0 && (
+              <span className="ml-2 inline-flex items-center justify-center w-5 h-5 text-xs font-bold bg-[#f5a623] text-white rounded-full">
+                {accessRequests.filter(r => r.status === "pending").length}
+              </span>
+            )}
+          </TabsTrigger>
         </TabsList>
 
         {/* Users Tab */}
@@ -520,6 +589,104 @@ export default function Admin() {
                   Export CSV
                 </Button>
               </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Access Requests Tab */}
+        <TabsContent value="access" className="mt-0">
+          <Card className="border-slate-200 shadow-md rounded-2xl bg-white overflow-hidden">
+            <CardHeader className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex flex-row items-center justify-between">
+              <CardTitle className="font-semibold text-slate-800 text-base">Access Requests</CardTitle>
+              <Button variant="outline" size="sm" onClick={() => void fetchAccessRequests()} disabled={loadingRequests} className="rounded-lg h-8 text-xs">
+                {loadingRequests ? <Loader2 className="w-3 h-3 animate-spin" /> : "Refresh"}
+              </Button>
+            </CardHeader>
+            <CardContent className="p-0">
+              {loadingRequests ? (
+                <div className="flex items-center justify-center h-32">
+                  <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+                </div>
+              ) : accessRequests.length === 0 ? (
+                <div className="text-center py-16 text-slate-400">
+                  <UserCheck className="w-10 h-10 mx-auto mb-3 opacity-40" />
+                  <p className="text-sm">No access requests yet</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm text-left">
+                    <thead>
+                      <tr className="border-b border-slate-100 bg-slate-50/50 text-xs text-slate-500 uppercase tracking-wide">
+                        <th className="px-6 py-3">Name</th>
+                        <th className="px-6 py-3">Email</th>
+                        <th className="px-6 py-3">Role</th>
+                        <th className="px-6 py-3">Org</th>
+                        <th className="px-6 py-3">Reason</th>
+                        <th className="px-6 py-3">Status</th>
+                        <th className="px-6 py-3">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {accessRequests.map((req) => (
+                        <tr key={req.id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                          <td className="px-6 py-4 font-medium text-slate-800">{req.name}</td>
+                          <td className="px-6 py-4 text-slate-600 text-xs">
+                            <div>{req.personalEmail}</div>
+                            {req.workEmail && <div className="text-slate-400">{req.workEmail}</div>}
+                          </td>
+                          <td className="px-6 py-4">
+                            <Badge variant="outline" className="capitalize text-xs border-slate-200 text-slate-600">{req.requestedRole}</Badge>
+                          </td>
+                          <td className="px-6 py-4 text-slate-500 text-xs">{req.organization ?? "—"}</td>
+                          <td className="px-6 py-4 text-slate-500 text-xs max-w-[160px] truncate" title={req.reason ?? ""}>{req.reason ?? "—"}</td>
+                          <td className="px-6 py-4">
+                            {req.status === "pending" && (
+                              <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-600 bg-amber-50 border border-amber-200 px-2 py-1 rounded-full">
+                                <Clock className="w-3 h-3" />Pending
+                              </span>
+                            )}
+                            {req.status === "approved" && (
+                              <span className="inline-flex items-center gap-1 text-xs font-medium text-green-600 bg-green-50 border border-green-200 px-2 py-1 rounded-full">
+                                <CheckCircle2 className="w-3 h-3" />Approved
+                              </span>
+                            )}
+                            {req.status === "denied" && (
+                              <span className="inline-flex items-center gap-1 text-xs font-medium text-red-600 bg-red-50 border border-red-200 px-2 py-1 rounded-full">
+                                <XCircle className="w-3 h-3" />Denied
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-6 py-4">
+                            {req.status === "pending" ? (
+                              <div className="flex gap-2">
+                                <Button
+                                  size="sm"
+                                  onClick={() => void reviewRequest(req.id, "approve")}
+                                  disabled={reviewingId === req.id}
+                                  className="h-8 px-3 text-xs rounded-lg bg-green-600 hover:bg-green-700 text-white"
+                                >
+                                  {reviewingId === req.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <><UserCheck className="w-3 h-3 mr-1" />Approve</>}
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => void reviewRequest(req.id, "deny")}
+                                  disabled={reviewingId === req.id}
+                                  className="h-8 px-3 text-xs rounded-lg border-red-200 text-red-600 hover:bg-red-50"
+                                >
+                                  {reviewingId === req.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <><UserX className="w-3 h-3 mr-1" />Deny</>}
+                                </Button>
+                              </div>
+                            ) : (
+                              <span className="text-xs text-slate-400">Reviewed</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

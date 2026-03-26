@@ -4,29 +4,33 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, ArrowRight } from "lucide-react";
+import { Loader2, ArrowRight, UserPlus } from "lucide-react";
 import { motion } from "framer-motion";
+import { Link } from "wouter";
+
+const logoLight = `${import.meta.env.BASE_URL}images/prognosai-logo-light.png`;
+const logoDark = `${import.meta.env.BASE_URL}images/prognosai-logo-dark.png`;
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { login } = useAuth();
   const { toast } = useToast();
-  
+
   const { mutate: doLogin, isPending } = useLogin({
     mutation: {
       onSuccess: (data) => {
         login(data.user);
         toast({ title: "Welcome back!", description: "Successfully logged in." });
       },
-      onError: (error) => {
-        toast({ 
-          variant: "destructive", 
-          title: "Login failed", 
-          description: error.message || "Invalid credentials" 
+      onError: () => {
+        toast({
+          variant: "destructive",
+          title: "Login failed",
+          description: "Invalid email or password. Please try again.",
         });
-      }
-    }
+      },
+    },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -35,53 +39,61 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen w-full flex bg-slate-50">
+    <div className="min-h-screen w-full flex bg-white">
       {/* Left side - Login Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-24 relative z-10">
-        <motion.div 
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-20 relative">
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="w-full max-w-md bg-white p-10 rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100"
+          className="w-full max-w-md"
         >
-          <div className="flex items-center gap-3 mb-10">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-teal-400 flex items-center justify-center text-white font-display font-bold text-2xl shadow-lg shadow-primary/20">
-              P
-            </div>
-            <span className="font-display font-bold text-2xl tracking-tight text-slate-900">PrognosAI</span>
+          <div className="mb-10">
+            <img
+              src={logoLight}
+              alt="PrognosAI"
+              className="h-12 w-auto mb-10"
+            />
+            <h1 className="text-3xl font-display font-bold text-slate-900 mb-2">
+              Sign in to your workspace
+            </h1>
+            <p className="text-slate-500">
+              Access the PrognosAI Outreach CRM to manage data partnerships.
+            </p>
           </div>
 
-          <h1 className="text-3xl font-display font-bold text-slate-900 mb-2">Welcome back</h1>
-          <p className="text-slate-500 mb-8">Sign in to your outreach workspace to continue.</p>
-
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-2">
-              <label className="text-sm font-semibold text-slate-700">Email Address</label>
-              <Input 
-                type="email" 
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="space-y-1.5">
+              <label className="text-sm font-semibold text-slate-700">
+                Work Email
+              </label>
+              <Input
+                type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="contact@prognosai.in"
+                placeholder="you@prognosai.in"
                 required
-                className="h-12 px-4 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 transition-all"
+                className="h-12 px-4 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#1e6fba]/20 transition-all"
               />
             </div>
-            <div className="space-y-2">
-              <label className="text-sm font-semibold text-slate-700">Password</label>
-              <Input 
-                type="password" 
+            <div className="space-y-1.5">
+              <label className="text-sm font-semibold text-slate-700">
+                Password
+              </label>
+              <Input
+                type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
-                className="h-12 px-4 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 transition-all"
+                className="h-12 px-4 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#1e6fba]/20 transition-all"
               />
             </div>
 
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               disabled={isPending}
-              className="w-full h-12 text-base font-semibold rounded-xl bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/25 transition-all group"
+              className="w-full h-12 text-base font-semibold rounded-xl bg-[#1e6fba] hover:bg-[#1a5fa0] text-white shadow-lg shadow-[#1e6fba]/25 transition-all group mt-2"
             >
               {isPending ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -93,30 +105,74 @@ export default function Login() {
               )}
             </Button>
           </form>
+
+          <div className="mt-8 pt-6 border-t border-slate-100 text-center">
+            <p className="text-sm text-slate-500 mb-3">
+              Don't have access yet?
+            </p>
+            <Link href="/request-access">
+              <Button
+                variant="outline"
+                className="w-full h-11 rounded-xl border-slate-200 text-slate-700 hover:bg-slate-50 group"
+              >
+                <UserPlus className="w-4 h-4 mr-2 text-[#f5a623]" />
+                Request Access
+              </Button>
+            </Link>
+          </div>
+
+          <p className="text-center text-xs text-slate-400 mt-8">
+            Internal tool — PrognosAI Technologies Pvt. Ltd.
+          </p>
         </motion.div>
       </div>
 
-      {/* Right side - Image */}
-      <div className="hidden lg:block lg:w-1/2 relative bg-slate-900 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-sidebar opacity-90 z-10" />
-        <img 
+      {/* Right side - Branded panel */}
+      <div className="hidden lg:flex lg:w-1/2 relative bg-[#0a1628] overflow-hidden flex-col items-center justify-center">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#1e6fba]/30 to-[#0a1628]" />
+        <img
           src={`${import.meta.env.BASE_URL}images/login-bg.png`}
-          alt="Abstract medical network"
-          className="absolute inset-0 w-full h-full object-cover"
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover opacity-20"
         />
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-24 text-center">
+        <div className="relative z-10 flex flex-col items-center text-center p-16">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2, duration: 0.8 }}
+            className="mb-12"
           >
-            <h2 className="text-4xl md:text-5xl font-display font-bold text-white mb-6 leading-tight">
-              Data Partnerships <br/><span className="text-teal-400">Accelerated.</span>
+            <img
+              src={logoDark}
+              alt="PrognosAI"
+              className="h-16 w-auto mx-auto mb-12 opacity-90"
+            />
+            <h2 className="text-4xl font-display font-bold text-white mb-5 leading-tight">
+              Data Partnerships<br />
+              <span className="text-[#f5a623]">Accelerated.</span>
             </h2>
-            <p className="text-lg text-slate-300 max-w-lg mx-auto">
+            <p className="text-lg text-slate-300 max-w-sm mx-auto leading-relaxed">
               Identify, compose, and track outreach to leading research institutions and health organizations across India.
             </p>
           </motion.div>
+
+          <div className="grid grid-cols-3 gap-6 w-full max-w-sm">
+            {[
+              { num: "72+", label: "Target Orgs" },
+              { num: "AI", label: "Powered Drafts" },
+              { num: "3", label: "Role Levels" },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="bg-white/5 border border-white/10 rounded-2xl p-4 text-center backdrop-blur-sm"
+              >
+                <div className="text-2xl font-display font-bold text-[#f5a623]">
+                  {stat.num}
+                </div>
+                <div className="text-xs text-slate-400 mt-1">{stat.label}</div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

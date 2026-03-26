@@ -15,16 +15,18 @@ Internal CRM for PrognosAI, a preventive health AI startup in India, managing da
 
 ## Key Features
 
-1. **Auth System** — JWT bearer tokens, roles: `master`, `editor`, `viewer`
-2. **Dashboard** — Follow-up actions panel, pipeline funnel chart (Recharts), activity log
-3. **Lead Finder** — Browse 72 pre-seeded orgs/contacts + Discovery mode with Hunter.io email lookup
-4. **Outreach Composer** — Gemini AI email drafting, Hostinger SMTP sending, DOCX formal letters
-5. **Thread Tracker** — Full communication timeline per contact (email, call, meeting, letter)
-6. **Admin** — User management, template management, follow-up config, API status
+1. **Auth System** — Cookie-based JWT (httpOnly `crm_token`), roles: `master`, `editor`, `viewer`
+2. **Public Login Page** — PrognosAI branded split-layout with logo, "Request Access" link
+3. **Access Request Flow** — Public `/request-access` page; visitors submit name, emails, role, org, reason. Admin reviews in Admin panel. Email notification sent to personal email on approve/deny.
+4. **Dashboard** — Follow-up actions panel, pipeline funnel chart (Recharts), activity log
+5. **Lead Finder** — Browse 72 pre-seeded orgs/contacts + Discovery mode with Hunter.io email lookup
+6. **Outreach Composer** — Gemini AI email drafting, Hostinger SMTP sending, DOCX formal letters
+7. **Thread Tracker** — Full communication timeline per contact (email, call, meeting, letter)
+8. **Admin** — User management, template management, follow-up config, API status, Access Requests tab (approve/deny with email notification)
 
 ## Database Schema
 
-Tables: `users`, `organisations`, `contacts`, `contact_status_log`, `communications`, `templates`, `follow_up_config`, `notifications`
+Tables: `users`, `organisations`, `contacts`, `contact_status_log`, `communications`, `templates`, `follow_up_config`, `notifications`, `access_requests`
 
 Org categories: `research`, `government`, `hospital`, `lab`
 Contact statuses: `identified`, `contacted`, `responded`, `in_discussion`, `closed_won`, `closed_lost`

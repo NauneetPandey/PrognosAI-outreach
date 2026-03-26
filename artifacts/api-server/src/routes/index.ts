@@ -12,11 +12,13 @@ import discoveryRouter from "./discovery.js";
 import notificationsRouter from "./notifications.js";
 import configRouter from "./config.js";
 import exportRouter from "./export.js";
+import accessRequestsRouter from "./access_requests.js";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(authRouter);
+router.use(accessRequestsRouter);
 router.use(usersRouter);
 router.use(dashboardRouter);
 router.use(organisationsRouter);

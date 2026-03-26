@@ -6,3 +6,4 @@ export * from "./communications";
 export * from "./templates";
 export * from "./follow_up_config";
 export * from "./notifications";
+export * from "./access_requests";

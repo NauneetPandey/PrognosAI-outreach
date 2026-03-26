@@ -1,15 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { 
-  LayoutDashboard, 
-  Users, 
-  PenTool, 
-  MessageSquare, 
+import {
+  LayoutDashboard,
+  Users,
+  PenTool,
   Settings,
   Bell,
   LogOut,
-  ChevronDown
 } from "lucide-react";
 import { useListNotifications, useMarkAllNotificationsRead } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -42,13 +40,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
         animate={{ x: 0 }}
         className="w-64 bg-sidebar text-sidebar-foreground flex flex-col shadow-xl z-20 relative"
       >
-        <div className="h-16 flex items-center px-6 border-b border-sidebar-border">
-          <div className="flex items-center gap-2 text-primary">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-teal-400 flex items-center justify-center text-white font-display font-bold text-xl shadow-lg shadow-primary/20">
-              P
-            </div>
-            <span className="font-display font-bold text-xl tracking-tight text-white">PrognosAI</span>
-          </div>
+        <div className="h-16 flex items-center px-5 border-b border-sidebar-border">
+          <img
+            src={`${import.meta.env.BASE_URL}images/prognosai-logo-dark.png`}
+            alt="PrognosAI"
+            className="h-8 w-auto object-contain"
+          />
         </div>
 
         <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
