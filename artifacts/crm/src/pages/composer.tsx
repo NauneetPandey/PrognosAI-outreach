@@ -98,8 +98,9 @@ export default function Composer() {
       a.click();
       window.URL.revokeObjectURL(url);
       toast({ title: "Downloaded", description: "DOCX file generated successfully. Remember to confirm sending in Thread Tracker." });
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "Generation failed", description: e.message });
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Unknown error";
+      toast({ variant: "destructive", title: "Generation failed", description: msg });
     }
   };
 

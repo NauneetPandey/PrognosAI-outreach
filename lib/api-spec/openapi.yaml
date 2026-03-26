@@ -929,12 +929,9 @@ components:
     AuthResponse:
       type: object
       properties:
-        token:
-          type: string
         user:
           $ref: "#/components/schemas/User"
       required:
-        - token
         - user
 
     User:

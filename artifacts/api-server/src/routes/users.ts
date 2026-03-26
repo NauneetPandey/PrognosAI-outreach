@@ -52,8 +52,8 @@ router.post("/users", requireMaster, async (req: AuthenticatedRequest, res) => {
       createdAt: user.createdAt,
       lastLogin: user.lastLogin,
     });
-  } catch (err: any) {
-    if (err.code === "23505") {
+  } catch (err: unknown) {
+    if (typeof err === "object" && err !== null && "code" in err && (err as Record<string, unknown>).code === "23505") {
       res.status(409).json({ error: "Conflict", message: "Email already exists" });
       return;
     }

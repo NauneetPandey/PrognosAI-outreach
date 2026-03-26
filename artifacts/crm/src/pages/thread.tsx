@@ -222,6 +222,11 @@ export default function Thread() {
               <Mail className="w-4 h-4 mr-2 text-green-500" /> Log Reply
             </Button>
           </DialogTrigger>
+          <DialogTrigger asChild>
+            <Button variant="outline" onClick={() => setLogType("message")} className="rounded-xl border-slate-200 hover:bg-slate-50 shadow-sm">
+              <MessageSquare className="w-4 h-4 mr-2 text-slate-500" /> Log Message
+            </Button>
+          </DialogTrigger>
           <DialogContent className="sm:max-w-[500px] rounded-2xl p-6">
             <DialogHeader>
               <DialogTitle className="font-display text-xl capitalize">Log {logType.replace("_", " ")}</DialogTitle>

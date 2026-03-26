@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Plus, Loader2, Link as LinkIcon, UserCircle, ArrowRight, Mail, ChevronUp, ChevronDown, ChevronsUpDown } from "lucide-react";
+import { Search, Loader2, Link as LinkIcon, UserCircle, ArrowRight, Mail, Phone, Linkedin, ChevronUp, ChevronDown, ChevronsUpDown, Plus } from "lucide-react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 
@@ -200,61 +200,83 @@ export default function Leads() {
               <table className="w-full text-sm text-left">
                 <thead className="bg-slate-50 text-slate-500 font-medium border-b border-slate-200 sticky top-0 z-10">
                   <tr>
-                    <th className="px-5 py-3 cursor-pointer select-none" onClick={() => toggleSort("org")}>
+                    <th className="px-4 py-3 cursor-pointer select-none" onClick={() => toggleSort("org")}>
                       <span className="inline-flex items-center">Organisation <SortIcon field="org" /></span>
                     </th>
-                    <th className="px-5 py-3 cursor-pointer select-none" onClick={() => toggleSort("contact")}>
+                    <th className="px-4 py-3 cursor-pointer select-none" onClick={() => toggleSort("contact")}>
                       <span className="inline-flex items-center">Contact <SortIcon field="contact" /></span>
                     </th>
-                    <th className="px-5 py-3">Email</th>
-                    <th className="px-5 py-3 cursor-pointer select-none" onClick={() => toggleSort("status")}>
+                    <th className="px-4 py-3">Email</th>
+                    <th className="px-4 py-3">Phone</th>
+                    <th className="px-4 py-3">LinkedIn</th>
+                    <th className="px-4 py-3">Assigned To</th>
+                    <th className="px-4 py-3 cursor-pointer select-none" onClick={() => toggleSort("status")}>
                       <span className="inline-flex items-center">Status <SortIcon field="status" /></span>
                     </th>
-                    <th className="px-5 py-3 cursor-pointer select-none" onClick={() => toggleSort("followup")}>
+                    <th className="px-4 py-3 cursor-pointer select-none" onClick={() => toggleSort("followup")}>
                       <span className="inline-flex items-center">Next Follow-up <SortIcon field="followup" /></span>
                     </th>
-                    <th className="px-5 py-3">Notes</th>
-                    <th className="px-5 py-3 text-right">Action</th>
+                    <th className="px-4 py-3">Notes</th>
+                    <th className="px-4 py-3 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 bg-white">
                   {loadingContacts ? (
-                    <tr><td colSpan={7} className="p-8 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-400" /></td></tr>
+                    <tr><td colSpan={10} className="p-8 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-400" /></td></tr>
                   ) : !filteredContacts.length ? (
-                    <tr><td colSpan={7} className="p-8 text-center text-slate-500">No leads match the current filters.</td></tr>
+                    <tr><td colSpan={10} className="p-8 text-center text-slate-500">No leads match the current filters.</td></tr>
                   ) : (
                     filteredContacts.map((contact) => (
                       <tr key={contact.id} className="hover:bg-slate-50/50 transition-colors">
-                        <td className="px-5 py-3">
+                        <td className="px-4 py-3">
                           <div className="font-semibold text-slate-800 leading-tight">{contact.orgName}</div>
                           <div className="text-xs text-slate-400 capitalize mt-0.5">{contact.orgCategory}</div>
                         </td>
-                        <td className="px-5 py-3">
+                        <td className="px-4 py-3">
                           <div className="font-medium text-slate-700 leading-tight">{contact.name}</div>
                           <div className="text-xs text-slate-400 mt-0.5">{contact.role || "—"}</div>
                         </td>
-                        <td className="px-5 py-3">
+                        <td className="px-4 py-3">
                           {contact.email ? (
                             <a href={`mailto:${contact.email}`} className="flex items-center gap-1.5 text-xs text-primary hover:underline">
                               <Mail className="w-3.5 h-3.5 flex-shrink-0" />
-                              <span className="truncate max-w-[180px]">{contact.email}</span>
+                              <span className="truncate max-w-[160px]">{contact.email}</span>
                             </a>
-                          ) : (
-                            <span className="text-xs text-slate-400">—</span>
-                          )}
+                          ) : <span className="text-xs text-slate-400">—</span>}
                         </td>
-                        <td className="px-5 py-3">
+                        <td className="px-4 py-3">
+                          {contact.phone ? (
+                            <a href={`tel:${contact.phone}`} className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-primary">
+                              <Phone className="w-3.5 h-3.5 flex-shrink-0" />
+                              <span>{contact.phone}</span>
+                            </a>
+                          ) : <span className="text-xs text-slate-400">—</span>}
+                        </td>
+                        <td className="px-4 py-3">
+                          {contact.linkedinUrl ? (
+                            <a href={contact.linkedinUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-xs text-blue-600 hover:underline">
+                              <Linkedin className="w-3.5 h-3.5 flex-shrink-0" />
+                              <span className="truncate max-w-[120px]">Profile</span>
+                            </a>
+                          ) : <span className="text-xs text-slate-400">—</span>}
+                        </td>
+                        <td className="px-4 py-3">
+                          {contact.assignedUserName ? (
+                            <span className="text-xs text-slate-600">{contact.assignedUserName}</span>
+                          ) : <span className="text-xs text-slate-400">Unassigned</span>}
+                        </td>
+                        <td className="px-4 py-3">
                           <Badge className={`capitalize text-xs ${STATUS_COLORS[contact.status] ?? "bg-slate-100 text-slate-700"}`}>
                             {contact.status.replace("_", " ")}
                           </Badge>
                         </td>
-                        <td className="px-5 py-3 text-xs text-slate-500">
+                        <td className="px-4 py-3 text-xs text-slate-500">
                           {contact.nextFollowupDate ? new Date(contact.nextFollowupDate).toLocaleDateString("en-IN") : "—"}
                         </td>
-                        <td className="px-5 py-3 max-w-[200px]">
+                        <td className="px-4 py-3 max-w-[160px]">
                           <span className="text-xs text-slate-400 line-clamp-2">{contact.notes || "—"}</span>
                         </td>
-                        <td className="px-5 py-3 text-right">
+                        <td className="px-4 py-3 text-right">
                           <Link href={`/thread/${contact.id}`}>
                             <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/10 rounded-lg h-8 px-2 text-xs">
                               Thread <ArrowRight className="w-3.5 h-3.5 ml-1" />
