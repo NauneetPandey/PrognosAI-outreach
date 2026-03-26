@@ -3,7 +3,7 @@ import {
   db, contactsTable, organisationsTable, usersTable,
   communicationsTable, contactStatusLogTable, notificationsTable
 } from "@workspace/db";
-import { eq, sql, desc } from "drizzle-orm";
+import { eq, sql, desc, and, ilike, inArray } from "drizzle-orm";
 import { requireAuth, requireEditor, type AuthenticatedRequest } from "../middlewares/auth.js";
 
 const router = Router();
@@ -13,7 +13,46 @@ router.get("/contacts", async (req, res) => {
   try {
     const { orgId, status, assignedUserId, search, track } = req.query as Record<string, string>;
 
-    let query = db
+    const conditions = [];
+
+    if (orgId) {
+      const parsedOrgId = parseInt(orgId, 10);
+      if (!isNaN(parsedOrgId)) {
+        conditions.push(eq(contactsTable.orgId, parsedOrgId));
+      }
+    }
+
+    if (status) {
+      const validStatuses = ["identified", "contacted", "responded", "in_discussion", "closed_won", "closed_lost"];
+      if (validStatuses.includes(status)) {
+        conditions.push(eq(contactsTable.status, status as "identified" | "contacted" | "responded" | "in_discussion" | "closed_won" | "closed_lost"));
+      }
+    }
+
+    if (assignedUserId) {
+      const parsedUserId = parseInt(assignedUserId, 10);
+      if (!isNaN(parsedUserId)) {
+        conditions.push(eq(contactsTable.assignedUserId, parsedUserId));
+      }
+    }
+
+    if (search) {
+      conditions.push(ilike(contactsTable.name, `%${search}%`));
+    }
+
+    if (track) {
+      const trackToCats: Record<string, ("research" | "government" | "hospital" | "lab")[]> = {
+        research: ["research"],
+        government: ["government"],
+        clinical: ["hospital", "lab"],
+      };
+      const trackCats = trackToCats[track];
+      if (trackCats) {
+        conditions.push(inArray(organisationsTable.category, trackCats));
+      }
+    }
+
+    const contacts = await db
       .select({
         id: contactsTable.id,
         orgId: contactsTable.orgId,
@@ -33,34 +72,10 @@ router.get("/contacts", async (req, res) => {
       })
       .from(contactsTable)
       .leftJoin(organisationsTable, eq(contactsTable.orgId, organisationsTable.id))
-      .leftJoin(usersTable, eq(contactsTable.assignedUserId, usersTable.id));
+      .leftJoin(usersTable, eq(contactsTable.assignedUserId, usersTable.id))
+      .where(conditions.length > 0 ? and(...conditions) : undefined);
 
-    const conditions: string[] = [];
-    const params: any[] = [];
-
-    if (orgId) conditions.push(`contacts.org_id = ${parseInt(orgId)}`);
-    if (status) conditions.push(`contacts.status = '${status}'`);
-    if (assignedUserId) conditions.push(`contacts.assigned_user_id = ${parseInt(assignedUserId)}`);
-    if (search) conditions.push(`lower(contacts.name) LIKE lower('%${search.replace(/'/g, "''")}%')`);
-    if (track) {
-      const cats: Record<string, string[]> = {
-        research: ["research"],
-        government: ["government"],
-        clinical: ["hospital", "lab"],
-      };
-      const trackCats = cats[track];
-      if (trackCats) {
-        conditions.push(`organisations.category IN (${trackCats.map(c => `'${c}'`).join(",")})`);
-      }
-    }
-
-    if (conditions.length > 0) {
-      const contacts = await query.where(sql.raw(conditions.join(" AND ")));
-      res.json(contacts);
-    } else {
-      const contacts = await query;
-      res.json(contacts);
-    }
+    res.json(contacts);
   } catch (err) {
     req.log.error({ err }, "List contacts error");
     res.status(500).json({ error: "InternalServerError" });
@@ -97,7 +112,11 @@ router.post("/contacts", requireEditor, async (req: AuthenticatedRequest, res) =
 
 router.get("/contacts/:id", async (req, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) {
+      res.status(400).json({ error: "BadRequest", message: "Invalid contact id" });
+      return;
+    }
 
     const [contact] = await db
       .select({
@@ -162,8 +181,8 @@ router.get("/contacts/:id", async (req, res) => {
 
     res.json({
       ...contact,
-      communications: comms.map(c => ({ ...c, loggedByName: c.loggedByName || "Unknown" })),
-      statusLog: statusLog.map(s => ({ ...s, changedByName: s.changedByName || "Unknown" })),
+      communications: comms.map(c => ({ ...c, loggedByName: c.loggedByName ?? "Unknown" })),
+      statusLog: statusLog.map(s => ({ ...s, changedByName: s.changedByName ?? "Unknown" })),
     });
   } catch (err) {
     req.log.error({ err }, "Get contact error");
@@ -173,7 +192,11 @@ router.get("/contacts/:id", async (req, res) => {
 
 router.put("/contacts/:id", requireEditor, async (req, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) {
+      res.status(400).json({ error: "BadRequest", message: "Invalid contact id" });
+      return;
+    }
     const { name, role, email, phone, linkedinUrl, assignedUserId, nextFollowupDate, notes } = req.body;
     const [contact] = await db.update(contactsTable).set({
       name, role: role || null, email: email || null, phone: phone || null,
@@ -193,7 +216,11 @@ router.put("/contacts/:id", requireEditor, async (req, res) => {
 
 router.delete("/contacts/:id", requireEditor, async (req, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) {
+      res.status(400).json({ error: "BadRequest", message: "Invalid contact id" });
+      return;
+    }
     await db.delete(contactsTable).where(eq(contactsTable.id, id));
     res.json({ success: true, message: "Contact deleted" });
   } catch (err) {
@@ -204,8 +231,17 @@ router.delete("/contacts/:id", requireEditor, async (req, res) => {
 
 router.put("/contacts/:id/status", requireEditor, async (req: AuthenticatedRequest, res) => {
   try {
-    const id = parseInt(req.params.id);
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) {
+      res.status(400).json({ error: "BadRequest", message: "Invalid contact id" });
+      return;
+    }
     const { status } = req.body;
+    const validStatuses = ["identified", "contacted", "responded", "in_discussion", "closed_won", "closed_lost"];
+    if (!status || !validStatuses.includes(status)) {
+      res.status(400).json({ error: "BadRequest", message: "Invalid status value" });
+      return;
+    }
 
     const [current] = await db.select().from(contactsTable).where(eq(contactsTable.id, id)).limit(1);
     if (!current) {

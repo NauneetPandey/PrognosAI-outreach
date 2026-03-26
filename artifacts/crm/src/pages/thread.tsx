@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams } from "wouter";
-import { useGetContact, useUpdateContactStatus, useCreateCommunication } from "@workspace/api-client-react";
+import { useGetContact, useUpdateContactStatus, useCreateCommunication, type UpdateContactStatusBody } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -41,7 +41,7 @@ export default function Thread() {
   if (isLoading || !contact) return <div className="h-full flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
 
   const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    updateStatus({ id: contactId, data: { status: e.target.value as any } });
+    updateStatus({ id: contactId, data: { status: e.target.value as UpdateContactStatusBody["status"] } });
   };
 
   const handleLogSubmit = (e: React.FormEvent) => {
@@ -67,10 +67,14 @@ export default function Thread() {
     }
   };
 
+  type CommEntry = (typeof contact.communications)[number] & { isStatus: false; date: Date };
+  type StatusEntry = (typeof contact.statusLog)[number] & { isStatus: true; date: Date };
+  type TimelineEntry = CommEntry | StatusEntry;
+
   // Combine comms and status logs for unified timeline
-  const timeline = [
-    ...contact.communications.map(c => ({ ...c, isStatus: false, date: new Date(c.timestamp) })),
-    ...contact.statusLog.map(s => ({ ...s, isStatus: true, date: new Date(s.changedAt) }))
+  const timeline: TimelineEntry[] = [
+    ...contact.communications.map(c => ({ ...c, isStatus: false as const, date: new Date(c.timestamp) })),
+    ...contact.statusLog.map(s => ({ ...s, isStatus: true as const, date: new Date(s.changedAt) }))
   ].sort((a, b) => b.date.getTime() - a.date.getTime());
 
   return (
@@ -147,7 +151,7 @@ export default function Thread() {
             {timeline.length === 0 ? (
               <p className="text-center text-slate-400 mt-10">No activity yet.</p>
             ) : (
-              timeline.map((item: any, i) => (
+              timeline.map((item, i) => (
                 <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
                   {/* Icon */}
                   <div className="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-white shadow-sm shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useListContacts, useDiscoverySearch, useCreateOrganisation, useCreateContact } from "@workspace/api-client-react";
+import { useListContacts, useDiscoverySearch, useCreateOrganisation, useCreateContact, type DiscoveryCandidate } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,7 @@ export default function Leads() {
     searchDiscovery({ data: { query: searchQuery } });
   };
 
-  const handleAddCandidate = async (candidate: any) => {
+  const handleAddCandidate = async (candidate: DiscoveryCandidate) => {
     try {
       let orgId = candidate.existingOrgId;
       if (!orgId) {
