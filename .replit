@@ -24,3 +24,13 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+HOSTINGER_SMTP_HOST = "smtp.hostinger.com"
+HOSTINGER_SMTP_PORT = "465"
+HOSTINGER_SMTP_USER = "contact@prognosai.in"
+HOSTINGER_IMAP_HOST = "imap.hostinger.com"
+HOSTINGER_IMAP_PORT = "993"
+JWT_SECRET = "239a6cd2adbb7bf8e1710f370ca799b986bf41b801d354d4f979a67e47acf996031430309f7200f7ae02c8fb6631a9efe71e1e3ec761dbf83b09f9f3d5347ab0"
