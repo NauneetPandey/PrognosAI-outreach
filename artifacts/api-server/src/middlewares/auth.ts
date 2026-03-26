@@ -6,12 +6,22 @@ export interface AuthenticatedRequest extends Request {
 }
 
 export function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  let token: string | undefined;
+
+  const cookieToken = (req.cookies as Record<string, string | undefined>)?.["crm_token"];
+  if (cookieToken) {
+    token = cookieToken;
+  } else {
+    const authHeader = req.headers.authorization;
+    if (authHeader?.startsWith("Bearer ")) {
+      token = authHeader.slice(7);
+    }
+  }
+
+  if (!token) {
     res.status(401).json({ error: "Unauthorized", message: "No token provided" });
     return;
   }
-  const token = authHeader.slice(7);
   const payload = verifyToken(token);
   if (!payload) {
     res.status(401).json({ error: "Unauthorized", message: "Invalid or expired token" });

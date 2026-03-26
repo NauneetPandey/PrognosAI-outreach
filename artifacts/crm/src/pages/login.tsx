@@ -16,7 +16,7 @@ export default function Login() {
   const { mutate: doLogin, isPending } = useLogin({
     mutation: {
       onSuccess: (data) => {
-        login(data.token, data.user);
+        login(data.user);
         toast({ title: "Welcome back!", description: "Successfully logged in." });
       },
       onError: (error) => {

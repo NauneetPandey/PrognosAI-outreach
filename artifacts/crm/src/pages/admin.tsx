@@ -134,10 +134,7 @@ export default function Admin() {
   const handleExport = async () => {
     setExporting(true);
     try {
-      const token = localStorage.getItem("crm_token");
-      const res = await fetch("/api/export/leads", {
-        headers: token ? { Authorization: `Bearer ${token}` } : {}
-      });
+      const res = await fetch("/api/export/leads", { credentials: "include" });
       if (!res.ok) throw new Error("Export failed");
       const csv = await res.text();
       const blob = new Blob([csv], { type: "text/csv" });

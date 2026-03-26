@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
-  login: (token: string, userData: User) => void;
+  login: (userData: User) => void;
   logout: () => void;
 }
 
@@ -15,8 +15,9 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [, setLocation] = useLocation();
   const [user, setUser] = useState<User | null>(null);
-  
-  // The API interceptor will automatically add the token to this request
+
+  // Auth uses httpOnly cookies set by the server.
+  // This query checks the session via GET /auth/me — the cookie is sent automatically.
   const { data, isLoading, error } = useGetMe({
     query: {
       retry: false,
@@ -31,6 +32,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [data]);
 
   useEffect(() => {
+    if (!isLoading && error) {
+      setUser(null);
+    }
+  }, [isLoading, error]);
+
+  useEffect(() => {
     const handleUnauthorized = () => {
       setUser(null);
       setLocation("/login");
@@ -40,19 +47,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("auth-unauthorized", handleUnauthorized);
   }, [setLocation]);
 
-  const login = (token: string, userData: User) => {
-    localStorage.setItem("crm_token", token);
+  const login = (userData: User) => {
     setUser(userData);
     setLocation("/");
   };
 
-  const logout = () => {
-    localStorage.removeItem("crm_token");
+  const logout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+    } catch {
+      // ignore network errors on logout
+    }
     setUser(null);
     setLocation("/login");
   };
 
-  if (isLoading && localStorage.getItem("crm_token")) {
+  if (isLoading) {
     return (
       <div className="min-h-screen w-full flex items-center justify-center bg-slate-50">
         <div className="flex flex-col items-center gap-4 text-primary">

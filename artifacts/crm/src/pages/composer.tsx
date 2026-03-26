@@ -110,7 +110,7 @@ export default function Composer() {
         <p className="text-slate-500 mt-1">Generate highly personalized messages using AI context.</p>
       </div>
 
-      <Tabs value={mode} onValueChange={(v) => setMode(v as any)} className="flex-1 flex flex-col">
+      <Tabs value={mode} onValueChange={(v) => { if (v === "informal" || v === "formal") setMode(v); }} className="flex-1 flex flex-col">
         <TabsList className="bg-slate-200/50 p-1 rounded-xl w-fit mb-6">
           <TabsTrigger value="informal" className="rounded-lg px-8 data-[state=active]:bg-white data-[state=active]:shadow-sm">Email (SMTP)</TabsTrigger>
           <TabsTrigger value="formal" className="rounded-lg px-8 data-[state=active]:bg-white data-[state=active]:shadow-sm">Formal Letter (DOCX)</TabsTrigger>

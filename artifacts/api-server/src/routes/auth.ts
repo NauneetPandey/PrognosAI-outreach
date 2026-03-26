@@ -6,6 +6,9 @@ import { requireAuth, type AuthenticatedRequest } from "../middlewares/auth.js";
 
 const router = Router();
 
+const COOKIE_NAME = "crm_token";
+const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
 router.post("/auth/login", async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -20,6 +23,15 @@ router.post("/auth/login", async (req, res) => {
     }
     await db.update(usersTable).set({ lastLogin: new Date() }).where(eq(usersTable.id, user.id));
     const token = signToken({ userId: user.id, role: user.role });
+
+    res.cookie(COOKIE_NAME, token, {
+      httpOnly: true,
+      secure: process.env["NODE_ENV"] === "production",
+      sameSite: "lax",
+      maxAge: COOKIE_MAX_AGE_MS,
+      path: "/",
+    });
+
     res.json({
       token,
       user: {
@@ -38,6 +50,7 @@ router.post("/auth/login", async (req, res) => {
 });
 
 router.post("/auth/logout", requireAuth, (_req, res) => {
+  res.clearCookie(COOKIE_NAME, { path: "/" });
   res.json({ success: true, message: "Logged out" });
 });
 
