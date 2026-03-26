@@ -61,7 +61,7 @@ export default function RequestAccess() {
             animate={{ opacity: 1, scale: 1 }}
             className="w-full max-w-md text-center"
           >
-            <img src={logoLight} alt="PrognosAI" className="h-10 w-auto mx-auto mb-10" />
+            <img src={logoLight} alt="PrognosAI" className="h-auto w-56 mx-auto mb-10" />
             <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-6" />
             <h1 className="text-3xl font-display font-bold text-slate-900 mb-3">
               Request Submitted!
@@ -79,7 +79,7 @@ export default function RequestAccess() {
         <div className="hidden lg:flex lg:w-1/2 relative bg-[#0a1628] overflow-hidden flex-col items-center justify-center">
           <div className="absolute inset-0 bg-gradient-to-br from-[#1e6fba]/30 to-[#0a1628]" />
           <div className="relative z-10 text-center p-16">
-            <img src={logoDark} alt="PrognosAI" className="h-14 w-auto mx-auto mb-8 opacity-90" />
+            <img src={logoDark} alt="PrognosAI" className="h-auto w-64 mx-auto mb-8 opacity-95" />
             <p className="text-slate-300 text-lg max-w-sm mx-auto">Preventive health AI for India — managing data partnerships that save lives.</p>
           </div>
         </div>
@@ -97,7 +97,7 @@ export default function RequestAccess() {
           transition={{ duration: 0.5 }}
           className="w-full max-w-md py-8"
         >
-          <img src={logoLight} alt="PrognosAI" className="h-10 w-auto mb-10" />
+          <img src={logoLight} alt="PrognosAI" className="h-auto w-56 mb-10" />
 
           <Link href="/login" className="inline-flex items-center text-sm text-slate-500 hover:text-slate-700 mb-6 group">
             <ArrowLeft className="w-4 h-4 mr-1.5 group-hover:-translate-x-1 transition-transform" />
@@ -221,7 +221,7 @@ export default function RequestAccess() {
       <div className="hidden lg:flex lg:w-1/2 relative bg-[#0a1628] overflow-hidden flex-col items-center justify-center">
         <div className="absolute inset-0 bg-gradient-to-br from-[#1e6fba]/30 to-[#0a1628]" />
         <div className="relative z-10 flex flex-col items-center text-center p-16 space-y-6">
-          <img src={logoDark} alt="PrognosAI" className="h-14 w-auto mb-4 opacity-90" />
+          <img src={logoDark} alt="PrognosAI" className="h-auto w-64 mb-4 opacity-95" />
           <h2 className="text-3xl font-display font-bold text-white">
             Join the team<br /><span className="text-[#f5a623]">driving impact.</span>
           </h2>

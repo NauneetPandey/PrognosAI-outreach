@@ -52,7 +52,7 @@ export default function Login() {
             <img
               src={logoLight}
               alt="PrognosAI"
-              className="h-12 w-auto mb-10"
+              className="h-auto w-56 mb-10"
             />
             <h1 className="text-3xl font-display font-bold text-slate-900 mb-2">
               Sign in to your workspace
@@ -145,7 +145,7 @@ export default function Login() {
             <img
               src={logoDark}
               alt="PrognosAI"
-              className="h-16 w-auto mx-auto mb-12 opacity-90"
+              className="h-auto w-64 mx-auto mb-12 opacity-95"
             />
             <h2 className="text-4xl font-display font-bold text-white mb-5 leading-tight">
               Data Partnerships<br />
