@@ -40,12 +40,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
         animate={{ x: 0 }}
         className="w-64 bg-sidebar text-sidebar-foreground flex flex-col shadow-xl z-20 relative"
       >
-        <div className="h-16 flex items-center px-4 border-b border-sidebar-border">
+        <div className="h-16 flex items-center px-4 border-b border-sidebar-border overflow-visible">
           <img
-            src={`${import.meta.env.BASE_URL}images/prognosai-logo-dark.png`}
+            src={`${import.meta.env.BASE_URL}images/prognosai-logo-night.svg`}
             alt="PrognosAI"
-            className="h-10 w-auto"
-            style={{ maxWidth: '180px' }}
+            className="w-40 h-auto relative z-10"
           />
         </div>
 

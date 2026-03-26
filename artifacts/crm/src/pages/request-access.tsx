@@ -7,8 +7,8 @@ import { Loader2, ArrowLeft, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 
-const logoForLight = `${import.meta.env.BASE_URL}images/prognosai-logo-dark.png`;
-const logoForDark = `${import.meta.env.BASE_URL}images/prognosai-logo-light.png`;
+const logoDayTheme = `${import.meta.env.BASE_URL}images/prognosai-logo-day.svg`;
+const logoNightTheme = `${import.meta.env.BASE_URL}images/prognosai-logo-night.svg`;
 
 export default function RequestAccess() {
   const [name, setName] = useState("");
@@ -61,9 +61,8 @@ export default function RequestAccess() {
             animate={{ opacity: 1, scale: 1 }}
             className="w-full max-w-md text-center"
           >
-            <div className="flex flex-col items-center mb-10">
-              <img src={logoForLight} alt="PrognosAI" className="w-64 h-auto mb-3" />
-              <span className="text-xs font-semibold tracking-widest text-slate-400 uppercase">Outreach CRM</span>
+            <div className="relative mb-10">
+              <img src={logoDayTheme} alt="PrognosAI" className="w-72 h-auto relative z-10" />
             </div>
             <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-6" />
             <h1 className="text-3xl font-display font-bold text-slate-900 mb-3">
@@ -82,8 +81,8 @@ export default function RequestAccess() {
         <div className="hidden lg:flex lg:w-1/2 relative bg-[#0a1628] overflow-hidden flex-col items-center justify-center">
           <div className="absolute inset-0 bg-gradient-to-br from-[#1e6fba]/30 to-[#0a1628]" />
           <div className="relative z-10 text-center p-16 flex flex-col items-center">
-            <div className="inline-block bg-white rounded-2xl px-8 py-5 shadow-2xl mb-8">
-              <img src={logoForDark} alt="PrognosAI" className="w-64 h-auto" />
+            <div className="mb-8">
+              <img src={logoNightTheme} alt="PrognosAI" className="w-80 h-auto" />
             </div>
             <p className="text-slate-300 text-lg max-w-sm mx-auto">Preventive health AI for India — managing data partnerships that save lives.</p>
           </div>
@@ -103,9 +102,8 @@ export default function RequestAccess() {
           className="w-full max-w-md py-8"
         >
           {/* Brand identity block */}
-          <div className="flex flex-col items-center text-center mb-8">
-            <img src={logoForLight} alt="PrognosAI" className="w-64 h-auto mb-3" />
-            <span className="text-xs font-semibold tracking-widest text-slate-400 uppercase">Outreach CRM</span>
+          <div className="relative mb-8">
+            <img src={logoDayTheme} alt="PrognosAI" className="w-72 h-auto relative z-10" />
           </div>
 
           <Link href="/login" className="inline-flex items-center text-sm text-slate-500 hover:text-slate-700 mb-6 group">
@@ -230,8 +228,8 @@ export default function RequestAccess() {
       <div className="hidden lg:flex lg:w-1/2 relative bg-[#0a1628] overflow-hidden flex-col items-center justify-center">
         <div className="absolute inset-0 bg-gradient-to-br from-[#1e6fba]/30 to-[#0a1628]" />
         <div className="relative z-10 flex flex-col items-center text-center p-16 space-y-6">
-          <div className="inline-block bg-white rounded-2xl px-6 py-4 shadow-2xl">
-            <img src={logoForDark} alt="PrognosAI" className="w-52 h-auto" />
+          <div className="mb-2">
+            <img src={logoNightTheme} alt="PrognosAI" className="w-80 h-auto" />
           </div>
           <h2 className="text-3xl font-display font-bold text-white">
             Join the team<br /><span className="text-[#f5a623]">driving impact.</span>

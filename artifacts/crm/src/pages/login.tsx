@@ -8,8 +8,8 @@ import { Loader2, ArrowRight, UserPlus } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 
-const logoForLight = `${import.meta.env.BASE_URL}images/prognosai-logo-dark.png`;
-const logoForDark = `${import.meta.env.BASE_URL}images/prognosai-logo-light.png`;
+const logoDayTheme = `${import.meta.env.BASE_URL}images/prognosai-logo-day.svg`;
+const logoNightTheme = `${import.meta.env.BASE_URL}images/prognosai-logo-night.svg`;
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -49,15 +49,12 @@ export default function Login() {
           className="w-full max-w-md"
         >
           {/* Brand identity block */}
-          <div className="flex flex-col items-center text-center mb-10">
+          <div className="relative mb-10">
             <img
-              src={logoForLight}
+              src={logoDayTheme}
               alt="PrognosAI"
-              className="w-64 h-auto mb-4"
+              className="w-72 h-auto relative z-10"
             />
-            <span className="text-xs font-semibold tracking-widest text-slate-400 uppercase">
-              Outreach CRM
-            </span>
           </div>
 
           {/* Heading */}
@@ -150,12 +147,11 @@ export default function Login() {
             transition={{ delay: 0.2, duration: 0.8 }}
             className="mb-12"
           >
-            {/* Logo badge on dark background */}
-            <div className="inline-block bg-white rounded-2xl px-8 py-5 shadow-2xl mb-10">
+            <div className="mb-10">
               <img
-                src={logoForDark}
+                src={logoNightTheme}
                 alt="PrognosAI"
-                className="w-64 h-auto"
+                className="w-80 h-auto"
               />
             </div>
 
