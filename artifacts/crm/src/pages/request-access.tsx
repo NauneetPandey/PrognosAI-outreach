@@ -62,7 +62,7 @@ export default function RequestAccess() {
             className="w-full max-w-md text-center"
           >
             <div className="flex flex-col items-center mb-10">
-              <img src={logoForLight} alt="PrognosAI" className="w-48 h-auto mb-3" />
+              <img src={logoForLight} alt="PrognosAI" className="w-64 h-auto mb-3" />
               <span className="text-xs font-semibold tracking-widest text-slate-400 uppercase">Outreach CRM</span>
             </div>
             <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-6" />
@@ -82,8 +82,8 @@ export default function RequestAccess() {
         <div className="hidden lg:flex lg:w-1/2 relative bg-[#0a1628] overflow-hidden flex-col items-center justify-center">
           <div className="absolute inset-0 bg-gradient-to-br from-[#1e6fba]/30 to-[#0a1628]" />
           <div className="relative z-10 text-center p-16 flex flex-col items-center">
-            <div className="inline-block bg-white rounded-2xl px-6 py-4 shadow-2xl mb-8">
-              <img src={logoForDark} alt="PrognosAI" className="w-48 h-auto" />
+            <div className="inline-block bg-white rounded-2xl px-8 py-5 shadow-2xl mb-8">
+              <img src={logoForDark} alt="PrognosAI" className="w-64 h-auto" />
             </div>
             <p className="text-slate-300 text-lg max-w-sm mx-auto">Preventive health AI for India — managing data partnerships that save lives.</p>
           </div>
@@ -104,7 +104,7 @@ export default function RequestAccess() {
         >
           {/* Brand identity block */}
           <div className="flex flex-col items-center text-center mb-8">
-            <img src={logoForLight} alt="PrognosAI" className="w-48 h-auto mb-3" />
+            <img src={logoForLight} alt="PrognosAI" className="w-64 h-auto mb-3" />
             <span className="text-xs font-semibold tracking-widest text-slate-400 uppercase">Outreach CRM</span>
           </div>
 

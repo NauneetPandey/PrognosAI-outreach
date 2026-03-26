@@ -53,7 +53,7 @@ export default function Login() {
             <img
               src={logoForLight}
               alt="PrognosAI"
-              className="w-52 h-auto mb-4"
+              className="w-64 h-auto mb-4"
             />
             <span className="text-xs font-semibold tracking-widest text-slate-400 uppercase">
               Outreach CRM
@@ -151,11 +151,11 @@ export default function Login() {
             className="mb-12"
           >
             {/* Logo badge on dark background */}
-            <div className="inline-block bg-white rounded-2xl px-6 py-4 shadow-2xl mb-10">
+            <div className="inline-block bg-white rounded-2xl px-8 py-5 shadow-2xl mb-10">
               <img
                 src={logoForDark}
                 alt="PrognosAI"
-                className="w-52 h-auto"
+                className="w-64 h-auto"
               />
             </div>
 
