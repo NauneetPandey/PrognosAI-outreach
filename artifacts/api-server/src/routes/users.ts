@@ -65,11 +65,20 @@ router.post("/users", requireMaster, async (req: AuthenticatedRequest, res) => {
 router.put("/users/:id", requireMaster, async (req: AuthenticatedRequest, res) => {
   try {
     const id = parseInt(String(req.params.id), 10);
-    const { name, role, password } = req.body;
+    if (isNaN(id)) {
+      res.status(400).json({ error: "BadRequest", message: "Invalid user id" });
+      return;
+    }
+    const { name, role, password } = req.body as Record<string, unknown>;
+    const validRoles = ["master", "editor", "viewer"];
+    if (role !== undefined && (typeof role !== "string" || !validRoles.includes(role))) {
+      res.status(400).json({ error: "BadRequest", message: "Invalid role. Must be master, editor, or viewer" });
+      return;
+    }
     const updates: Record<string, unknown> = {};
-    if (name) updates.name = name;
-    if (role) updates.role = role;
-    if (password) updates.passwordHash = hashPassword(password);
+    if (typeof name === "string" && name.trim()) updates.name = name.trim();
+    if (typeof role === "string" && role) updates.role = role;
+    if (typeof password === "string" && password) updates.passwordHash = hashPassword(password);
 
     const [user] = await db.update(usersTable).set(updates).where(eq(usersTable.id, id)).returning();
     if (!user) {

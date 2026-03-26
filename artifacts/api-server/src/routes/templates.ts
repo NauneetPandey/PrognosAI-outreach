@@ -48,12 +48,20 @@ router.post("/templates", requireMaster, async (req: AuthenticatedRequest, res) 
 router.put("/templates/:id", requireMaster, async (req, res) => {
   try {
     const id = parseInt(String(req.params.id), 10);
-    const { name, track, mode, subjectTemplate, bodyTemplate, variablesList } = req.body;
+    if (isNaN(id)) {
+      res.status(400).json({ error: "BadRequest", message: "Invalid template id" });
+      return;
+    }
+    const { name, track, mode, subjectTemplate, bodyTemplate, variablesList } = req.body as Record<string, unknown>;
+    if (!name || !track || !mode || !bodyTemplate) {
+      res.status(400).json({ error: "BadRequest", message: "name, track, mode, bodyTemplate required" });
+      return;
+    }
     const [template] = await db.update(templatesTable).set({
-      name, track, mode,
-      subjectTemplate: subjectTemplate || null,
-      bodyTemplate,
-      variablesList: JSON.stringify(variablesList || []),
+      name: String(name), track: track as "research" | "government" | "clinical_lab" | "all", mode: mode as "informal" | "formal",
+      subjectTemplate: typeof subjectTemplate === "string" && subjectTemplate ? subjectTemplate : null,
+      bodyTemplate: String(bodyTemplate),
+      variablesList: JSON.stringify(Array.isArray(variablesList) ? variablesList : []),
       updatedAt: new Date(),
     }).where(eq(templatesTable.id, id)).returning();
     if (!template) {

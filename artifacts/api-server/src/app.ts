@@ -26,7 +26,10 @@ app.use(
     },
   }),
 );
-app.use(cors({ credentials: true, origin: true }));
+const allowedOrigins = process.env["NODE_ENV"] === "production"
+  ? (process.env["CORS_ALLOWED_ORIGINS"] ?? "").split(",").filter(Boolean)
+  : true;
+app.use(cors({ credentials: true, origin: allowedOrigins }));
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

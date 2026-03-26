@@ -11,11 +11,6 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
   const cookieToken = (req.cookies as Record<string, string | undefined>)?.["crm_token"];
   if (cookieToken) {
     token = cookieToken;
-  } else {
-    const authHeader = req.headers.authorization;
-    if (authHeader?.startsWith("Bearer ")) {
-      token = authHeader.slice(7);
-    }
   }
 
   if (!token) {
