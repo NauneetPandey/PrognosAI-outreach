@@ -7,8 +7,8 @@ import { Loader2, ArrowLeft, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 
-const logoLight = `${import.meta.env.BASE_URL}images/prognosai-logo-light.png`;
-const logoDark = `${import.meta.env.BASE_URL}images/prognosai-logo-dark.png`;
+const logoForLight = `${import.meta.env.BASE_URL}images/prognosai-logo-dark.png`;
+const logoForDark = `${import.meta.env.BASE_URL}images/prognosai-logo-light.png`;
 
 export default function RequestAccess() {
   const [name, setName] = useState("");
@@ -61,7 +61,10 @@ export default function RequestAccess() {
             animate={{ opacity: 1, scale: 1 }}
             className="w-full max-w-md text-center"
           >
-            <img src={logoLight} alt="PrognosAI" className="h-auto w-56 mx-auto mb-10" />
+            <div className="flex flex-col items-center mb-10">
+              <img src={logoForLight} alt="PrognosAI" className="w-48 h-auto mb-3" />
+              <span className="text-xs font-semibold tracking-widest text-slate-400 uppercase">Outreach CRM</span>
+            </div>
             <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-6" />
             <h1 className="text-3xl font-display font-bold text-slate-900 mb-3">
               Request Submitted!
@@ -78,8 +81,10 @@ export default function RequestAccess() {
         </div>
         <div className="hidden lg:flex lg:w-1/2 relative bg-[#0a1628] overflow-hidden flex-col items-center justify-center">
           <div className="absolute inset-0 bg-gradient-to-br from-[#1e6fba]/30 to-[#0a1628]" />
-          <div className="relative z-10 text-center p-16">
-            <img src={logoDark} alt="PrognosAI" className="h-auto w-64 mx-auto mb-8 opacity-95" />
+          <div className="relative z-10 text-center p-16 flex flex-col items-center">
+            <div className="inline-block bg-white rounded-2xl px-6 py-4 shadow-2xl mb-8">
+              <img src={logoForDark} alt="PrognosAI" className="w-48 h-auto" />
+            </div>
             <p className="text-slate-300 text-lg max-w-sm mx-auto">Preventive health AI for India — managing data partnerships that save lives.</p>
           </div>
         </div>
@@ -97,17 +102,21 @@ export default function RequestAccess() {
           transition={{ duration: 0.5 }}
           className="w-full max-w-md py-8"
         >
-          <img src={logoLight} alt="PrognosAI" className="h-auto w-56 mb-10" />
+          {/* Brand identity block */}
+          <div className="flex flex-col items-center text-center mb-8">
+            <img src={logoForLight} alt="PrognosAI" className="w-48 h-auto mb-3" />
+            <span className="text-xs font-semibold tracking-widest text-slate-400 uppercase">Outreach CRM</span>
+          </div>
 
           <Link href="/login" className="inline-flex items-center text-sm text-slate-500 hover:text-slate-700 mb-6 group">
             <ArrowLeft className="w-4 h-4 mr-1.5 group-hover:-translate-x-1 transition-transform" />
             Back to login
           </Link>
 
-          <h1 className="text-3xl font-display font-bold text-slate-900 mb-2">
+          <h1 className="text-2xl font-display font-bold text-slate-900 mb-1.5">
             Request Access
           </h1>
-          <p className="text-slate-500 mb-8">
+          <p className="text-sm text-slate-500 mb-8">
             Fill in your details and we'll review your request and notify you by email.
           </p>
 
@@ -221,7 +230,9 @@ export default function RequestAccess() {
       <div className="hidden lg:flex lg:w-1/2 relative bg-[#0a1628] overflow-hidden flex-col items-center justify-center">
         <div className="absolute inset-0 bg-gradient-to-br from-[#1e6fba]/30 to-[#0a1628]" />
         <div className="relative z-10 flex flex-col items-center text-center p-16 space-y-6">
-          <img src={logoDark} alt="PrognosAI" className="h-auto w-64 mb-4 opacity-95" />
+          <div className="inline-block bg-white rounded-2xl px-6 py-4 shadow-2xl">
+            <img src={logoForDark} alt="PrognosAI" className="w-52 h-auto" />
+          </div>
           <h2 className="text-3xl font-display font-bold text-white">
             Join the team<br /><span className="text-[#f5a623]">driving impact.</span>
           </h2>

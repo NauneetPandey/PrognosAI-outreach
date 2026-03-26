@@ -8,8 +8,8 @@ import { Loader2, ArrowRight, UserPlus } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 
-const logoLight = `${import.meta.env.BASE_URL}images/prognosai-logo-light.png`;
-const logoDark = `${import.meta.env.BASE_URL}images/prognosai-logo-dark.png`;
+const logoForLight = `${import.meta.env.BASE_URL}images/prognosai-logo-dark.png`;
+const logoForDark = `${import.meta.env.BASE_URL}images/prognosai-logo-light.png`;
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -41,24 +41,32 @@ export default function Login() {
   return (
     <div className="min-h-screen w-full flex bg-white">
       {/* Left side - Login Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-20 relative">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-20">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           className="w-full max-w-md"
         >
-          <div className="mb-10">
+          {/* Brand identity block */}
+          <div className="flex flex-col items-center text-center mb-10">
             <img
-              src={logoLight}
+              src={logoForLight}
               alt="PrognosAI"
-              className="h-auto w-56 mb-10"
+              className="w-52 h-auto mb-4"
             />
-            <h1 className="text-3xl font-display font-bold text-slate-900 mb-2">
+            <span className="text-xs font-semibold tracking-widest text-slate-400 uppercase">
+              Outreach CRM
+            </span>
+          </div>
+
+          {/* Heading */}
+          <div className="mb-8">
+            <h1 className="text-2xl font-display font-bold text-slate-900 mb-1.5">
               Sign in to your workspace
             </h1>
-            <p className="text-slate-500">
-              Access the PrognosAI Outreach CRM to manage data partnerships.
+            <p className="text-sm text-slate-500">
+              Manage data partnership outreach for PrognosAI.
             </p>
           </div>
 
@@ -127,7 +135,7 @@ export default function Login() {
         </motion.div>
       </div>
 
-      {/* Right side - Branded panel */}
+      {/* Right side - Branded dark panel */}
       <div className="hidden lg:flex lg:w-1/2 relative bg-[#0a1628] overflow-hidden flex-col items-center justify-center">
         <div className="absolute inset-0 bg-gradient-to-br from-[#1e6fba]/30 to-[#0a1628]" />
         <img
@@ -142,11 +150,15 @@ export default function Login() {
             transition={{ delay: 0.2, duration: 0.8 }}
             className="mb-12"
           >
-            <img
-              src={logoDark}
-              alt="PrognosAI"
-              className="h-auto w-64 mx-auto mb-12 opacity-95"
-            />
+            {/* Logo badge on dark background */}
+            <div className="inline-block bg-white rounded-2xl px-6 py-4 shadow-2xl mb-10">
+              <img
+                src={logoForDark}
+                alt="PrognosAI"
+                className="w-52 h-auto"
+              />
+            </div>
+
             <h2 className="text-4xl font-display font-bold text-white mb-5 leading-tight">
               Data Partnerships<br />
               <span className="text-[#f5a623]">Accelerated.</span>
