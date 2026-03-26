@@ -8,6 +8,8 @@ import "@/lib/api-interceptor"; // Initialize fetch interceptor
 import { Layout } from "@/components/layout";
 import Login from "@/pages/login";
 import RequestAccess from "@/pages/request-access";
+import ForgotPassword from "@/pages/forgot-password";
+import ResetPassword from "@/pages/reset-password";
 import Dashboard from "@/pages/dashboard";
 import Leads from "@/pages/leads";
 import Composer from "@/pages/composer";
@@ -29,6 +31,8 @@ function AppRoutes() {
     <Switch>
       <Route path="/login" component={Login} />
       <Route path="/request-access" component={RequestAccess} />
+      <Route path="/forgot-password" component={ForgotPassword} />
+      <Route path="/reset-password" component={ResetPassword} />
 
       {/* Protected Routes wrapped in Layout */}
       <Route path="/">

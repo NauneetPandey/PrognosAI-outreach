@@ -16,12 +16,13 @@ Internal CRM for PrognosAI, a preventive health AI startup in India, managing da
 ## Key Features
 
 1. **Auth System** — Cookie-based JWT (httpOnly `crm_token`), roles: `master`, `editor`, `viewer`
-2. **Public Login Page** — PrognosAI branded split-layout with logo, "Request Access" link
-3. **Access Request Flow** — Public `/request-access` page; visitors submit name, emails, role, org, reason. Admin reviews in Admin panel. Email notification sent to personal email on approve/deny.
+2. **Public Login Page** — PrognosAI branded split-layout with logo, "Request Access" link, "Forgot password?" link
+3. **Forgot Password Flow** — `/forgot-password` page → sends JWT-based reset email (1hr expiry, single-use via password-hash binding) → `/reset-password` page. Uses server-side origin for reset URL (APP_PUBLIC_URL or REPLIT_DEV_DOMAIN).
+4. **Access Request Flow** — Public `/request-access` page; visitors submit name, emails, role, org, reason. Admin reviews in Admin panel. Email notification sent to personal email on approve/deny.
 4. **Dashboard** — Follow-up actions panel, pipeline funnel chart (Recharts), activity log
 5. **Lead Finder** — Browse 72 pre-seeded orgs/contacts + Discovery mode with Hunter.io email lookup
 6. **Outreach Composer** — Gemini AI email drafting, Hostinger SMTP sending, DOCX formal letters
-7. **Thread Tracker** — Full communication timeline per contact (email, call, meeting, letter)
+7. **Thread Tracker** — Full communication timeline per contact (email, call, meeting, letter), with "Back to Leads" navigation
 8. **Admin** — User management, template management, follow-up config, API status, Access Requests tab (approve/deny with email notification)
 
 ## Database Schema
@@ -73,6 +74,8 @@ pnpm --filter @workspace/api-client-react run codegen
 POST   /api/auth/login
 POST   /api/auth/logout
 GET    /api/auth/me
+POST   /api/auth/forgot-password
+POST   /api/auth/reset-password
 
 GET    /api/users              (master only)
 POST   /api/users              (master only)

@@ -23,6 +23,32 @@ export function signToken(payload: { userId: number; role: string }): string {
   return jwt.sign(payload, getJwtSecret(), { expiresIn: JWT_EXPIRES_IN });
 }
 
+export function signResetToken(userId: number, passwordHash: string): string {
+  const hashFragment = passwordHash.slice(-10);
+  return jwt.sign({ userId, purpose: "password-reset", phf: hashFragment }, getJwtSecret(), { expiresIn: "1h" });
+}
+
+export function verifyResetToken(token: string, currentPasswordHash: string): boolean {
+  try {
+    const decoded = jwt.verify(token, getJwtSecret()) as { userId: number; purpose?: string; phf?: string };
+    if (decoded.purpose !== "password-reset") return false;
+    if (decoded.phf !== currentPasswordHash.slice(-10)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function decodeResetToken(token: string): { userId: number } | null {
+  try {
+    const decoded = jwt.verify(token, getJwtSecret()) as { userId: number; purpose?: string };
+    if (decoded.purpose !== "password-reset") return null;
+    return { userId: decoded.userId };
+  } catch {
+    return null;
+  }
+}
+
 export function verifyToken(token: string): { userId: number; role: string } | null {
   try {
     return jwt.verify(token, getJwtSecret()) as { userId: number; role: string };

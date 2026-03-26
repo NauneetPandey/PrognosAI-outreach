@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "wouter";
+import { useParams, Link } from "wouter";
 import {
   useGetContact, useUpdateContactStatus, useCreateCommunication,
   useUpdateContact, useConfirmLetterSent,
@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
-import { Loader2, Phone, Mail, Calendar, MessageSquare, FileText, Activity, Edit2, CheckSquare } from "lucide-react";
+import { Loader2, Phone, Mail, Calendar, MessageSquare, FileText, Activity, Edit2, CheckSquare, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function Thread() {
@@ -119,6 +119,11 @@ export default function Thread() {
 
   return (
     <div className="max-w-4xl mx-auto h-full flex flex-col gap-6 pb-10">
+      <Link href="/leads" className="inline-flex items-center text-sm text-slate-500 hover:text-slate-700 group w-fit">
+        <ArrowLeft className="w-4 h-4 mr-1.5 group-hover:-translate-x-1 transition-transform" />
+        Back to Leads
+      </Link>
+
       {/* Header Card */}
       <Card className="border-slate-200 shadow-lg rounded-2xl overflow-hidden bg-white shrink-0">
         <div className="bg-gradient-to-r from-slate-900 to-sidebar p-6 flex justify-between items-start text-white">

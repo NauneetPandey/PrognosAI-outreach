@@ -111,6 +111,12 @@ export default function Login() {
             </Button>
           </form>
 
+          <div className="text-right mt-2">
+            <Link href="/forgot-password" className="text-sm text-[#1e6fba] hover:text-[#1a5fa0] font-medium">
+              Forgot password?
+            </Link>
+          </div>
+
           <div className="mt-8 pt-6 border-t border-slate-100 text-center">
             <p className="text-sm text-slate-500 mb-3">
               Don't have access yet?
