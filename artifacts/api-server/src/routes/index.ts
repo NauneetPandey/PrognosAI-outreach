@@ -13,9 +13,11 @@ import notificationsRouter from "./notifications.js";
 import configRouter from "./config.js";
 import exportRouter from "./export.js";
 import accessRequestsRouter from "./access_requests.js";
+import migrateRouter from "./migrate.js";
 
 const router: IRouter = Router();
 
+router.use(migrateRouter);
 router.use(healthRouter);
 router.use(authRouter);
 router.use(accessRequestsRouter);
